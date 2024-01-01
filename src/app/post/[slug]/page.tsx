@@ -33,7 +33,7 @@ export default async function Post({ params }: { params: { slug: string } }) {
 export async function generateStaticParams() {
     const posts = readdirSync('posts').map((fileName) => {
         return {
-            slug: fileName.replace('\.md|\.mdx', ''),
+            slug: fileName.replace(/\.md$|\.mdx$/, ''),
         }
     })
 
