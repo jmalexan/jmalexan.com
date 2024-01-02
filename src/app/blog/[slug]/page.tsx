@@ -19,7 +19,6 @@ export default async function Post({ params }: { params: { slug: string } }) {
         options: { parseFrontmatter: true },
     })
     return (<>
-        <h1>Post: {params.slug}</h1>
         {frontmatter.title && <h2>{frontmatter.title}</h2>}
         {content}
     </>
