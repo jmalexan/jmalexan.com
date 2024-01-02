@@ -3,9 +3,9 @@ import { readdir } from "fs/promises";
 import matter from 'gray-matter';
 
 export default async function BlogIndex() {
-    const posts = await readdir('posts');
+    const posts = await readdir('pages/posts');
     let fms = posts.map(post => {
-        const { data } = matter(readFileSync(`posts/${post}`, 'utf8'));
+        const { data } = matter(readFileSync(`pages/posts/${post}`, 'utf8'));
         return data;
     })
     fms = fms.filter(fm => fm.title && fm.published && fm.timePublished)
@@ -17,7 +17,7 @@ export default async function BlogIndex() {
         <ul>
             {fms.map(fm => {
                 return (<li key={fm.title}>
-                    <a href={`/posts/${fm.slug}`}>{fm.title}</a>
+                    <a href={`/blog/${fm.slug}`}>{fm.title}</a>
                 </li>)
             })}
         </ul>

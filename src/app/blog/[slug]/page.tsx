@@ -15,7 +15,7 @@ export default async function Post({ params }: { params: { slug: string } }) {
     }
 
     const { content, frontmatter } = await compileMDX<{ title: string }>({
-        source: readFileSync(`posts/${postFile}`, 'utf8'),
+        source: readFileSync(`pages/posts/${postFile}`, 'utf8'),
         options: { parseFrontmatter: true },
     })
     return (<>
@@ -27,7 +27,7 @@ export default async function Post({ params }: { params: { slug: string } }) {
 }
 
 export async function generateStaticParams() {
-    const posts = readdirSync('posts').map((fileName) => {
+    const posts = readdirSync('pages/posts').map((fileName) => {
         return {
             slug: fileName.replace(/\.md$|\.mdx$/, ''),
         }
@@ -39,10 +39,10 @@ export async function generateStaticParams() {
 }
 
 function findPostBySlug(slug: string) {
-    const files = readdirSync('posts');
+    const files = readdirSync('pages/posts');
 
     for (const file of files) {
-        const content = readFileSync(`posts/${file}`, 'utf8');
+        const content = readFileSync(`pages/posts/${file}`, 'utf8');
         const { data } = matter(content);
 
         if (data.slug === slug) {
