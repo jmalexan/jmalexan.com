@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import { clsx } from 'clsx';
 import './globals.css'
-import { usePathname } from 'next/navigation';
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -23,7 +22,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={clsx(inter.className, "bg-black text-white")}>
-        <nav className="sticky left-0 right-0 top-0 border-b border-white py-2">
+        <nav className="bg-black sticky left-0 right-0 top-0 border-b border-white py-2">
           <div className="inline-block px-3 border-r">
             <span>&gt;</span>
             <a href="/" className="hover:underline">jmalexan.com</a>
