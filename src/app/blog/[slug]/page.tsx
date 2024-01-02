@@ -1,24 +1,21 @@
-import { existsSync, readdirSync } from "fs"
-import { readFile } from "fs/promises";
+import { readFileSync, readdirSync } from "fs"
 import { compileMDX } from 'next-mdx-remote/rsc'
 import { notFound } from "next/navigation"
+import matter from 'gray-matter';
 
 export default async function Post({ params }: { params: { slug: string } }) {
     if (!params.slug) {
         return null
     }
 
-    let fileContents: string | undefined = undefined;
-    if (existsSync(`posts/${params.slug}.md`)) {
-        fileContents = await readFile(`posts/${params.slug}.md`, 'utf8')
-    } else if (existsSync(`posts/${params.slug}.mdx`)) {
-        fileContents = await readFile(`posts/${params.slug}.mdx`, 'utf8')
-    } else {
-        notFound();
+    const postFile = findPostBySlug(params.slug);
+
+    if (!postFile) {
+        return notFound();
     }
 
     const { content, frontmatter } = await compileMDX<{ title: string }>({
-        source: fileContents,
+        source: readFileSync(`posts/${postFile}`, 'utf8'),
         options: { parseFrontmatter: true },
     })
     return (<>
@@ -40,4 +37,19 @@ export async function generateStaticParams() {
     return posts.map((post) => ({
         slug: post.slug,
     }))
+}
+
+function findPostBySlug(slug: string) {
+    const files = readdirSync('posts');
+
+    for (const file of files) {
+        const content = readFileSync(`posts/${file}`, 'utf8');
+        const { data } = matter(content);
+
+        if (data.slug === slug) {
+            return file;
+        }
+    }
+
+    return undefined;
 }

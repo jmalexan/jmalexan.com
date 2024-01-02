@@ -8,10 +8,14 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      backgroundImage: {
-        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'gradient-conic':
-          'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
+      animation: {
+        blink: 'blink 1.5s steps(1) infinite',
+      },
+      keyframes: {
+        blink: {
+          '0%, 100%': { opacity: "0" },
+          '50%': { opacity: "1" },
+        },
       },
     },
   },
