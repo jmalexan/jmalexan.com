@@ -13,7 +13,7 @@ export default async function BlogIndex() {
         return new Date(b.timePublished).getTime() - new Date(a.timePublished).getTime();
     })
     return (<>
-        <h1 className="text-4xl mb-6">Blog</h1>
+        <h1 className="text-4xl mb-6 font-bold">Blog</h1>
         <p className="mb-3">Below are various thoughts on video games, Destiny 2, programming, books and movies, and random self serious thoughts on life.</p>
         <ul className="list-disc list-inside">
             {fms.map(fm => {
