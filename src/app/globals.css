@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 .markdown {
-  @apply p-5 max-w-2xl;
+  @apply max-w-2xl;
 }
 
 .markdown h1 {

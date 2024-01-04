@@ -14,12 +14,13 @@ export default async function Post({ params }: { params: { slug: string } }) {
         return notFound();
     }
 
-    const { content, frontmatter } = await compileMDX<{ title: string }>({
+    const { content, frontmatter } = await compileMDX<{ title: string, timePublished: string }>({
         source: readFileSync(`pages/posts/${postFile}`, 'utf8'),
         options: { parseFrontmatter: true },
     })
     return (<>
-        {frontmatter.title && <h2>{frontmatter.title}</h2>}
+        {frontmatter.title && <h1 className="text-4xl mb-1">{frontmatter.title}</h1>}
+        {frontmatter.timePublished && <p className="mb-3"><em>{new Date(frontmatter.timePublished).toDateString()}</em></p>}
         {content}
     </>
     )

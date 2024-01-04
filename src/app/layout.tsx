@@ -35,7 +35,9 @@ export default function RootLayout({
             ))}
           </div>
         </nav>
-        {children}
+        <div className="p-5">
+          {children}
+        </div>
       </body>
     </html>
   )

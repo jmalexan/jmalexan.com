@@ -13,11 +13,12 @@ export default async function BlogIndex() {
         return new Date(b.timePublished).getTime() - new Date(a.timePublished).getTime();
     })
     return (<>
-        <h1>Blog</h1>
-        <ul>
+        <h1 className="text-4xl mb-6">Blog</h1>
+        <p className="mb-3">Below are various thoughts on video games, Destiny 2, programming, books and movies, and random self serious thoughts on life.</p>
+        <ul className="list-disc list-inside">
             {fms.map(fm => {
                 return (<li key={fm.title}>
-                    <a href={`/blog/${fm.slug}`}>{fm.title}</a>
+                    <a href={`/blog/${fm.slug}`} className="hover:underline">{fm.title} <em>&#40;{new Date(fm.timePublished).toDateString()}&#41;</em></a>
                 </li>)
             })}
         </ul>
