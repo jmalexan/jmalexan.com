@@ -18,6 +18,7 @@ export default function RootLayout({
     { href: "/about", label: "about" },
     { href: "/projects", label: "projects" },
     { href: "/blog", label: "blog" },
+    { href: "mailto:me@jmalexan.com", label: "contact" },
   ]
   return (
     <html lang="en">
