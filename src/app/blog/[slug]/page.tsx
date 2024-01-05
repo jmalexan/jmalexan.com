@@ -21,7 +21,9 @@ export default async function Post({ params }: { params: { slug: string } }) {
     return (<>
         {frontmatter.title && <h1 className="text-4xl mb-1 font-bold">{frontmatter.title}</h1>}
         {frontmatter.timePublished && <p className="mb-3"><em>{new Date(frontmatter.timePublished).toDateString()}</em></p>}
-        {content}
+        <div className="markdown">
+            {content}
+        </div>
     </>
     )
 
