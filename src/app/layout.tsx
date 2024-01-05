@@ -22,6 +22,9 @@ export default function RootLayout({
   ]
   return (
     <html lang="en">
+      <header>
+        <link rel="me" href="https://mastodon.social/@NotDisliked" />
+      </header>
       <body className={clsx(inter.className, "bg-black text-white")}>
         <nav className="bg-black sticky left-0 right-0 top-0 border-b border-white py-2">
           <div className="inline-block px-3 pb-1 min-[400px]:border-r min-[400px]:pb-0">
