@@ -2,10 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-.markdown {
-  @apply max-w-2xl;
-}
-
 .markdown h1 {
   @apply text-4xl font-bold mt-6 mb-5;
 }

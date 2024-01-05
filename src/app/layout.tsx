@@ -24,7 +24,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={clsx(inter.className, "bg-black text-white")}>
         <nav className="bg-black sticky left-0 right-0 top-0 border-b border-white py-2">
-          <div className="inline-block px-3 border-r">
+          <div className="inline-block px-3 pb-1 min-[400px]:border-r min-[400px]:pb-0">
             <span>&gt;</span>
             <a href="/" className="hover:underline">jmalexan.com</a>
             <span className="animate-blink">_</span>
@@ -35,7 +35,7 @@ export default function RootLayout({
             ))}
           </div>
         </nav>
-        <div className="p-5">
+        <div className="p-5 w-[48rem] max-w-full">
           {children}
         </div>
       </body>
