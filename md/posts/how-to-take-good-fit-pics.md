@@ -54,6 +54,8 @@ Regardless of whether you’re taking your photo on a $3000 dollar mirrorless ca
 
 **Color Temperature/Tint**: The temperature controls how blue vs orange the picture looks.  This is mostly concerned with the temperature of the illuminating light in your picture, and whether you want to modify the color temp of the pic to make it look like the light is pure white, or maybe to shift a more pure white light in the direction of something more colorful.  Highly recommend messing with this knob in particular, try shifting this more orange and see how it looks, a nice slight orange tint can give a photo a kinda retro, mid-summer feel that can be quite nice.  Tint is another dimension of a similar thing, but between green and magenta instead of blue and orange.  I find that sometimes shifting things a touch towards magenta can make my skin look a bit more alive, but I definitely use this slider much less than Temperature.
 
+
+
 ![Original](/images/fitpics/pic-original.jpg) ![Vignette](/images/fitpics/pic-vignette.jpg)
 
 **Vignette**: More of an overlay effect than color processing, a Vignette is a fuzzy rounded overlay applied on top of a photo that darkens the sides and corners of a photo while leaving the center more untouched.  This sort of mimics the look of some camera lenses that can have this effect naturally.  It has the effect of drawing attention towards the center of the picture, which is typically where you will be standing.
