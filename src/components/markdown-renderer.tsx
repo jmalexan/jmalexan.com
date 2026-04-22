@@ -19,6 +19,8 @@ function slugify(text: string): string {
         .replace(/\s+/g, '-')
 }
 
+const NO_TOC_MARKER = /<!--\s*no-toc\s*-->/i
+
 function extractHeadings(source: string): Heading[] {
     const headings: Heading[] = []
     const seen = new Map<string, number>()
@@ -31,6 +33,7 @@ function extractHeadings(source: string): Heading[] {
         if (inFence) continue
         const match = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(rawLine)
         if (!match) continue
+        if (NO_TOC_MARKER.test(match[2])) continue
         const level = match[1].length
         const text = match[2].trim()
         const base = slugify(text) || 'section'
@@ -55,6 +58,7 @@ const GAP_SENTINEL = '{{MD_GAP}}'
 function preprocess(source: string, headings: Heading[]): string {
     const toc = buildToc(headings)
     let out = source.replace(/\{\{TOC\}\}/g, toc)
+    out = out.replace(/^(#{1,6}\s+.*?)\s*<!--\s*no-toc\s*-->\s*$/gim, '$1')
     out = out.replace(/\n[ \t]*\n[ \t]*\n+/g, `\n\n${GAP_SENTINEL}\n\n`)
     return out
 }
