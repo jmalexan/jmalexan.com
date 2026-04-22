@@ -1,3 +1,3 @@
 import pageFromMD from "@/libs/pageFromMD"
 
-export default pageFromMD("pages/about.md")
+export default pageFromMD("md/about.md")

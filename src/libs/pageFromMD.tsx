@@ -1,11 +1,9 @@
-import { compileMDX } from 'next-mdx-remote/rsc'
+import MarkdownRenderer from "@/components/markdown-renderer"
 import { readFileSync } from "fs"
 
 export default function pageFromMD(path: string) {
-    return async () => {
-        const { content } = await compileMDX({
-            source: readFileSync(path, 'utf8'),
-        })
-        return (<div className="markdown">{content}</div>)
+    return () => {
+        const source = readFileSync(path, 'utf8')
+        return (<div className="markdown"><MarkdownRenderer>{source}</MarkdownRenderer></div>)
     }
 }

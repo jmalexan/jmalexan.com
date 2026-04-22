@@ -33,3 +33,19 @@
 .markdown p {
   @apply mb-3;
 }
+
+.markdown .md-gallery {
+  @apply flex flex-col md:flex-row gap-4 my-4 items-start;
+}
+
+.markdown .md-gallery > .md-figure {
+  @apply flex-1 min-w-0 basis-0;
+}
+
+.markdown .md-figure img {
+  @apply w-full h-auto rounded;
+}
+
+.markdown .md-figure figcaption {
+  @apply text-sm italic text-center mt-2;
+}
