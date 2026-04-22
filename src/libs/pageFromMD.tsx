@@ -1,9 +1,18 @@
 import MarkdownRenderer from "@/components/markdown-renderer"
+import type { Metadata } from "next"
 import { readFileSync } from "fs"
 
+function firstHeading(source: string): string | undefined {
+    const match = /^#\s+(.+?)\s*#*\s*$/m.exec(source)
+    return match?.[1].trim()
+}
+
 export default function pageFromMD(path: string) {
-    return () => {
-        const source = readFileSync(path, 'utf8')
-        return (<div className="markdown"><MarkdownRenderer>{source}</MarkdownRenderer></div>)
-    }
+    const source = readFileSync(path, 'utf8')
+    const title = firstHeading(source)
+    const metadata: Metadata = title ? { title } : {}
+    const Page = () => (
+        <div className="markdown"><MarkdownRenderer>{source}</MarkdownRenderer></div>
+    )
+    return { Page, metadata }
 }

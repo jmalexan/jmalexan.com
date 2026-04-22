@@ -1,6 +1,5 @@
 ---
 title: How to Take Good Fit Pics
-slug: how-to-take-good-fit-pics
 published: true
 timePublished: 2026-04-22
 ---
@@ -41,12 +40,14 @@ Regardless of whether you’re taking your photo on a $3000 dollar mirrorless ca
 
 
 ![Original](/images/fitpics/pic-close-original.jpg) ![+50 Texture, 100 Sharpness](/images/fitpics/pic-close-detailed.jpg)
-**Texture/Sharpness**: Somewhat similar settings that control how much detail you see in the small scale stuff of the photo.  Particularly relevant for bringing out the details in fabrics.  Mess with both to see what the differences are between the two, applying both is often good!
+
+**Texture/Sharpness**: Somewhat similar settings that control how much detail you see in the small scale stuff of the photo.  Particularly relevant for bringing out the details in fabrics.  Mess with both to see what the differences are between the two, applying both is often good!
 
 
 
 ![-50 Vibrance](/images/fitpics/pic-vibrance-low.jpg) ![Original](/images/fitpics/pic-original.jpg) ![+50 Vibrance](/images/fitpics/pic-vibrance-high.jpg)
-**Saturation/Vibrance**: These two dials can make your colors *really* pop.  Vibrance takes a bit more tame of an approach than Saturation, which can sometimes brighten some colors to the point of looking unreal, but sometimes looking unreal is a good thing.
+
+**Saturation/Vibrance**: These two dials can make your colors *really* pop.  Vibrance takes a bit more tame of an approach than Saturation, which can sometimes brighten some colors to the point of looking unreal, but sometimes looking unreal is a good thing.
 
 
 
