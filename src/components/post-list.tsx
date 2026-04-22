@@ -2,9 +2,9 @@ import { readFileSync, readdirSync } from "fs";
 import matter from "gray-matter";
 
 export default function PostList({ maxItems, andMore = false }: { maxItems?: number, andMore?: boolean }) {
-    const posts = readdirSync('pages/posts');
+    const posts = readdirSync('md/posts');
     let fms = posts.map(post => {
-        const { data } = matter(readFileSync(`pages/posts/${post}`, 'utf8'));
+        const { data } = matter(readFileSync(`md/posts/${post}`, 'utf8'));
         return data;
     })
     fms = fms.filter(fm => fm.title && fm.published && fm.timePublished)

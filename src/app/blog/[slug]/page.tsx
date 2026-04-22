@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync } from "fs"
-import { compileMDX } from 'next-mdx-remote/rsc'
+import Markdown from 'react-markdown'
 import { notFound } from "next/navigation"
 import matter from 'gray-matter';
 
@@ -14,15 +14,12 @@ export default async function Post({ params }: { params: { slug: string } }) {
         return notFound();
     }
 
-    const { content, frontmatter } = await compileMDX<{ title: string, timePublished: string }>({
-        source: readFileSync(`pages/posts/${postFile}`, 'utf8'),
-        options: { parseFrontmatter: true },
-    })
+    const { data: frontmatter, content } = matter(readFileSync(`md/posts/${postFile}`, 'utf8'));
     return (<>
         {frontmatter.title && <h1 className="text-4xl mb-1 font-bold">{frontmatter.title}</h1>}
         {frontmatter.timePublished && <p className="mb-3"><em>{new Date(frontmatter.timePublished).toDateString()}</em></p>}
         <div className="markdown">
-            {content}
+            <Markdown>{content}</Markdown>
         </div>
     </>
     )
@@ -30,7 +27,7 @@ export default async function Post({ params }: { params: { slug: string } }) {
 }
 
 export async function generateStaticParams() {
-    const posts = readdirSync('pages/posts').map((fileName) => {
+    const posts = readdirSync('md/posts').map((fileName) => {
         return {
             slug: fileName.replace(/\.md$|\.mdx$/, ''),
         }
@@ -42,10 +39,10 @@ export async function generateStaticParams() {
 }
 
 function findPostBySlug(slug: string) {
-    const files = readdirSync('pages/posts');
+    const files = readdirSync('md/posts');
 
     for (const file of files) {
-        const content = readFileSync(`pages/posts/${file}`, 'utf8');
+        const content = readFileSync(`md/posts/${file}`, 'utf8');
         const { data } = matter(content);
 
         if (data.slug === slug) {
