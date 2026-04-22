@@ -38,6 +38,19 @@
   @apply h-6;
 }
 
+.markdown ul {
+  @apply list-disc pl-6 mb-3;
+}
+
+.markdown ol {
+  @apply list-decimal pl-6 mb-3;
+}
+
+.markdown li > ul,
+.markdown li > ol {
+  @apply mb-0;
+}
+
 .markdown .md-gallery {
   @apply flex flex-col md:flex-row gap-4 my-4 items-start;
 }
