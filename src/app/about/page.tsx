@@ -1,3 +1,5 @@
 import pageFromMD from "@/libs/pageFromMD"
 
-export default pageFromMD("md/about.md")
+const { Page, metadata } = pageFromMD("md/about.md")
+export { metadata }
+export default Page

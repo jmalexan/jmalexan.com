@@ -6,7 +6,10 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'jmalexan',
+  title: {
+    default: 'jmalexan',
+    template: '%s | jmalexan',
+  },
 }
 
 export default function RootLayout({
@@ -38,7 +41,7 @@ export default function RootLayout({
             ))}
           </div>
         </nav>
-        <div className="p-5 w-[48rem] max-w-full">
+        <div className="p-5 w-[48rem] max-w-full mx-auto">
           {children}
         </div>
       </body>

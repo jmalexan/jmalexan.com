@@ -34,6 +34,10 @@
   @apply mb-3;
 }
 
+.markdown .md-gap {
+  @apply h-6;
+}
+
 .markdown .md-gallery {
   @apply flex flex-col md:flex-row gap-4 my-4 items-start;
 }

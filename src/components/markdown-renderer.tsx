@@ -1,5 +1,7 @@
 import Markdown, { type Components } from 'react-markdown'
 
+type Heading = { level: number; text: string; slug: string }
+
 function Figure({ src, alt }: { src?: string; alt?: string }) {
     return (
         <figure className="md-figure">
@@ -9,33 +11,131 @@ function Figure({ src, alt }: { src?: string; alt?: string }) {
     )
 }
 
-const components: Components = {
-    p({ node, children }) {
-        const kids = node?.children ?? []
-        const nonWhitespace = kids.filter(
-            (c) => !(c.type === 'text' && /^\s*$/.test(c.value))
-        )
-        const allImages =
-            nonWhitespace.length > 0 &&
-            nonWhitespace.every((c) => c.type === 'element' && c.tagName === 'img')
-        if (!allImages) {
-            return <p>{children}</p>
+function slugify(text: string): string {
+    return text
+        .toLowerCase()
+        .trim()
+        .replace(/[^\w\s-]/g, '')
+        .replace(/\s+/g, '-')
+}
+
+function extractHeadings(source: string): Heading[] {
+    const headings: Heading[] = []
+    const seen = new Map<string, number>()
+    let inFence = false
+    for (const rawLine of source.split('\n')) {
+        if (/^```/.test(rawLine)) {
+            inFence = !inFence
+            continue
         }
-        return (
-            <div className="md-gallery">
-                {nonWhitespace.map((c, i) => {
-                    if (c.type !== 'element') return null
-                    const { src, alt } = c.properties as {
-                        src?: string
-                        alt?: string
-                    }
-                    return <Figure key={i} src={src} alt={alt} />
-                })}
-            </div>
-        )
-    },
+        if (inFence) continue
+        const match = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(rawLine)
+        if (!match) continue
+        const level = match[1].length
+        const text = match[2].trim()
+        const base = slugify(text) || 'section'
+        const count = seen.get(base) ?? 0
+        seen.set(base, count + 1)
+        const slug = count === 0 ? base : `${base}-${count}`
+        headings.push({ level, text, slug })
+    }
+    return headings
+}
+
+function buildToc(headings: Heading[]): string {
+    if (headings.length === 0) return ''
+    const minLevel = Math.min(...headings.map((h) => h.level))
+    return headings
+        .map((h) => `${'  '.repeat(h.level - minLevel)}- [${h.text}](#${h.slug})`)
+        .join('\n')
+}
+
+const GAP_SENTINEL = '{{MD_GAP}}'
+
+function preprocess(source: string, headings: Heading[]): string {
+    const toc = buildToc(headings)
+    let out = source.replace(/\{\{TOC\}\}/g, toc)
+    out = out.replace(/\n[ \t]*\n[ \t]*\n+/g, `\n\n${GAP_SENTINEL}\n\n`)
+    return out
+}
+
+function extractText(node: unknown): string {
+    if (!node || typeof node !== 'object') return ''
+    const n = node as { type?: string; value?: string; children?: unknown[] }
+    if (n.type === 'text') return n.value ?? ''
+    if (Array.isArray(n.children)) return n.children.map(extractText).join('')
+    return ''
+}
+
+function makeComponents(headings: Heading[]): Components {
+    const bySlug = (() => {
+        const m = new Map<string, string[]>()
+        for (const h of headings) {
+            const arr = m.get(h.text) ?? []
+            arr.push(h.slug)
+            m.set(h.text, arr)
+        }
+        return m
+    })()
+    const cursor = new Map<string, number>()
+
+    const heading = (Tag: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') => {
+        const Component = ({ node, children }: { node?: unknown; children?: React.ReactNode }) => {
+            const text = extractText(node).trim()
+            const slugs = bySlug.get(text) ?? []
+            const i = cursor.get(text) ?? 0
+            cursor.set(text, i + 1)
+            const id = slugs[i]
+            return <Tag id={id}>{children}</Tag>
+        }
+        Component.displayName = `Md${Tag.toUpperCase()}`
+        return Component
+    }
+
+    return {
+        h1: heading('h1'),
+        h2: heading('h2'),
+        h3: heading('h3'),
+        h4: heading('h4'),
+        h5: heading('h5'),
+        h6: heading('h6'),
+        p({ node, children }) {
+            const kids = node?.children ?? []
+            if (
+                kids.length === 1 &&
+                kids[0].type === 'text' &&
+                kids[0].value.trim() === GAP_SENTINEL
+            ) {
+                return <div className="md-gap" aria-hidden="true" />
+            }
+            const nonWhitespace = kids.filter(
+                (c) => !(c.type === 'text' && /^\s*$/.test(c.value))
+            )
+            const allImages =
+                nonWhitespace.length > 0 &&
+                nonWhitespace.every((c) => c.type === 'element' && c.tagName === 'img')
+            if (!allImages) {
+                return <p>{children}</p>
+            }
+            return (
+                <div className="md-gallery">
+                    {nonWhitespace.map((c, i) => {
+                        if (c.type !== 'element') return null
+                        const { src, alt } = c.properties as {
+                            src?: string
+                            alt?: string
+                        }
+                        return <Figure key={i} src={src} alt={alt} />
+                    })}
+                </div>
+            )
+        },
+    }
 }
 
 export default function MarkdownRenderer({ children }: { children: string }) {
-    return <Markdown components={components}>{children}</Markdown>
+    const headings = extractHeadings(children)
+    const processed = preprocess(children, headings)
+    const components = makeComponents(headings)
+    return <Markdown components={components}>{processed}</Markdown>
 }
