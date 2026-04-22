@@ -5,7 +5,7 @@ export default function PostList({ maxItems, andMore = false }: { maxItems?: num
     const posts = readdirSync('md/posts');
     let fms = posts.map(post => {
         const { data } = matter(readFileSync(`md/posts/${post}`, 'utf8'));
-        return data;
+        return { ...data, slug: post.replace(/\.md$|\.mdx$/, '') };
     })
     fms = fms.filter(fm => fm.title && fm.published && fm.timePublished)
     fms.sort((a, b) => {

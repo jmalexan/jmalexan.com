@@ -1,6 +1,5 @@
 ---
 title: Hello World
-slug: first
 published: false
 timePublished: 2024-01-04
 ---

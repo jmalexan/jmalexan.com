@@ -1,6 +1,5 @@
 ---
 title: How to Take Good Fit Pics
-slug: how-to-take-good-fit-pics
 published: true
 timePublished: 2026-04-22
 ---

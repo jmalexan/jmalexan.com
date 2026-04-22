@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "fs"
+import { existsSync, readFileSync, readdirSync } from "fs"
 import MarkdownRenderer from "@/components/markdown-renderer"
 import { notFound } from "next/navigation"
 import matter from 'gray-matter';
@@ -28,28 +28,17 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
 }
 
 export async function generateStaticParams() {
-    const posts = readdirSync('md/posts').map((fileName) => {
-        return {
-            slug: fileName.replace(/\.md$|\.mdx$/, ''),
-        }
-    })
-
-    return posts.map((post) => ({
-        slug: post.slug,
+    return readdirSync('md/posts').map((fileName) => ({
+        slug: fileName.replace(/\.md$|\.mdx$/, ''),
     }))
 }
 
 function findPostBySlug(slug: string) {
-    const files = readdirSync('md/posts');
-
-    for (const file of files) {
-        const content = readFileSync(`md/posts/${file}`, 'utf8');
-        const { data } = matter(content);
-
-        if (data.slug === slug) {
+    for (const ext of ['md', 'mdx']) {
+        const file = `${slug}.${ext}`;
+        if (existsSync(`md/posts/${file}`)) {
             return file;
         }
     }
-
     return undefined;
 }
