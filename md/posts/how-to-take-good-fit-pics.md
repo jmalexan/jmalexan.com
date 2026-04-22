@@ -24,9 +24,13 @@ Regardless of whether you’re taking your photo on a $3000 dollar mirrorless ca
 
 **Exposure**: A slider that lets you make the entirety of an image brighter or darker.  Note that it’s generally always better to dial this in while you are taking the picture itself, a well exposed picture will usually look better than a picture that has had its exposure modified in edit quite a bit.
 
+
+
 ![-50 Contrast](/images/fitpics/pic-contrast-low.jpg) ![Original](/images/fitpics/pic-original.jpg) ![+50 Contrast](/images/fitpics/pic-contrast-high.jpg)
 
 **Contrast**: more contrast makes the brighter parts of the image brighter while also making the darker parts darker.  It can also give colors a bit more depth and separation, without affecting their saturation much.
+
+
 
 ![-50 Highlights](/images/fitpics/pic-highlights-low.jpg) ![Original](/images/fitpics/pic-original.jpg) ![+50 Highlights](/images/fitpics/pic-highlights-high.jpg)
 
@@ -34,19 +38,27 @@ Regardless of whether you’re taking your photo on a $3000 dollar mirrorless ca
 
 **Highlights/Shadows**: Like contrast but only for one half at a time.  These can be useful if your white clothes are getting washed out and too bright to look at, or your black clothes are indiscernible amorphous blobs on your body.  For the example image, highlights is most visible in the white of my shirt, and the shadows is most visible in the rocks at my feet or the side of my boot, or even my hair.
 
+
+
 ![Original](/images/fitpics/pic-close-original.jpg) ![+50 Texture, 100 Sharpness](/images/fitpics/pic-close-detailed.jpg)
 **Texture/Sharpness**: Somewhat similar settings that control how much detail you see in the small scale stuff of the photo.  Particularly relevant for bringing out the details in fabrics.  Mess with both to see what the differences are between the two, applying both is often good!
+
+
 
 ![-50 Vibrance](/images/fitpics/pic-vibrance-low.jpg) ![Original](/images/fitpics/pic-original.jpg) ![+50 Vibrance](/images/fitpics/pic-vibrance-high.jpg)
 **Saturation/Vibrance**: These two dials can make your colors *really* pop.  Vibrance takes a bit more tame of an approach than Saturation, which can sometimes brighten some colors to the point of looking unreal, but sometimes looking unreal is a good thing.
 
-![-500 Temp](/images/fitpics/pic-temp-low.jpg) ![Original](/images/fitpics/pic-original.jpg) ![+500 Temp](/images/fitpics/pic-temp-high.jpg)
+
+
+![-500 Temp](/images/fitpics/pic-temp-blue.jpg) ![Original](/images/fitpics/pic-original.jpg) ![+500 Temp](/images/fitpics/pic-temp-orange.jpg)
 
 **Color Temperature/Tint**: The temperature controls how blue vs orange the picture looks.  This is mostly concerned with the temperature of the illuminating light in your picture, and whether you want to modify the color temp of the pic to make it look like the light is pure white, or maybe to shift a more pure white light in the direction of something more colorful.  Highly recommend messing with this knob in particular, try shifting this more orange and see how it looks, a nice slight orange tint can give a photo a kinda retro, mid-summer feel that can be quite nice.  Tint is another dimension of a similar thing, but between green and magenta instead of blue and orange.  I find that sometimes shifting things a touch towards magenta can make my skin look a bit more alive, but I definitely use this slider much less than Temperature.
 
 ![Original](/images/fitpics/pic-original.jpg) ![Vignette](/images/fitpics/pic-vignette.jpg)
 
 **Vignette**: More of an overlay effect than color processing, a Vignette is a fuzzy rounded overlay applied on top of a photo that darkens the sides and corners of a photo while leaving the center more untouched.  This sort of mimics the look of some camera lenses that can have this effect naturally.  It has the effect of drawing attention towards the center of the picture, which is typically where you will be standing.
+
+
 
 ### Pulling It Together
 There’s plenty more settings you can fiddle with, but those are the core that I almost always touch at least a little bit when editing any photo, including fit pics.  I think it’s a good approach to go through the list of options and just make sure to touch each one, see how it changes the image, find a value that isn’t 0 or close to 0 that you like with it, and then move on.  You can always return and dial things back later, although I’ll bet you end up liking it more than you anticipate.
