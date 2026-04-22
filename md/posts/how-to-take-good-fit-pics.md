@@ -6,6 +6,7 @@ timePublished: 2026-04-22
 
 This is a guide I’m writing to hopefully democratize photography a bit for either day to day fit pic taking, or especially special events like fit battles or duels or maybe theme challenges.  It doesn’t take that much intention or knowledge to really level things up, and it doesn’t take anything more than a phone to take some really good photos.  I’m hoping this can outline some of the processes to achieve this and encourage people to step outside their comfort zone a bit and coordinate their photography with intention to create some really special pictures.
 
+## Table of Contents <!-- no-toc -->
 {{TOC}}
 
 ## Stuff that’s really important for fit pics but has nothing to do with a camera
