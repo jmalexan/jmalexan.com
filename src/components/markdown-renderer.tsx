@@ -1,10 +1,10 @@
 import Markdown, { type Components } from 'react-markdown'
 
-function Figure({ src, alt, title }: { src?: string; alt?: string; title?: string }) {
+function Figure({ src, alt }: { src?: string; alt?: string }) {
     return (
         <figure className="md-figure">
             {src && <img src={src} alt={alt ?? ''} />}
-            {title && <figcaption>{title}</figcaption>}
+            {alt && <figcaption>{alt}</figcaption>}
         </figure>
     )
 }
@@ -25,12 +25,11 @@ const components: Components = {
             <div className="md-gallery">
                 {nonWhitespace.map((c, i) => {
                     if (c.type !== 'element') return null
-                    const { src, alt, title } = c.properties as {
+                    const { src, alt } = c.properties as {
                         src?: string
                         alt?: string
-                        title?: string
                     }
-                    return <Figure key={i} src={src} alt={alt} title={title} />
+                    return <Figure key={i} src={src} alt={alt} />
                 })}
             </div>
         )
