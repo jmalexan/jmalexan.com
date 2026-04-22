@@ -12,11 +12,9 @@ Outside work and school, my primary hobby is video games.  My evergreen game is 
 Currently I’m working at NVIDIA on the GPU compiler testing team.  I work on a web application that aggregates test results from nightly runs and visualizes them in a flexible way.  I’m also in charge of maintaining one of the sets of nightly tests.  I write a lot of Python, TypeScript, and SQL day to day for the app and tests.  I also end up handling a fair portion of the DevOps work to make sure the site is running without issue.  I’m quite happy, and hope to be here for a long time.
 
 ##### Master’s Degree (2020 - 2022)
-![Graph Visualization](/images/graphscreenshot.png)
-*A screenshot from the VR graph visualization application*
+![A screenshot from the VR graph visualization application](/images/graphscreenshot.png)
 
-![Seaside Tsunami Visualization](/images/seasidetsunami.png)
-*A visualization of a tsunami that affected Seaside, OR, created as an exploration early in my degree*
+![A visualization of a tsunami that affected Seaside, OR, created as an exploration early in my degree](/images/seasidetsunami.png)
 
 At Oregon State University I participated in the Accelerated Master’s Program (AMP).  This let me start taking graduate level courses and working toward my thesis during my senior year.  I worked under Dr. Raffaele De Amicis, initially exploring various applications of graph visualization and geographic visualization in Virtual Reality.  Over time my efforts honed into creating a VR application for visualizing graph datasets relating to High-Performance Computing.  This work was done in collaboration with a customer funding the research, as well as many graduate and undergraduate researchers.  After I left Jordan Henstrom, a PhD student, took over the project.  He worked to progress the project for his own academic work, and also took my thesis and iterated on it until it was successfully [published in IEEE](https://ieeexplore.ieee.org/abstract/document/10128896)!
 
