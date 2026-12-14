@@ -12,22 +12,32 @@ function slugify(text: string): string {
 }
 
 const NO_TOC_MARKER = /<!--\s*no-toc\s*-->/i
+const HTML_COMMENT = /<!--[\s\S]*?(?:-->|$)/g
 
 function extractHeadings(source: string): Heading[] {
     const headings: Heading[] = []
     const seen = new Map<string, number>()
     let inFence = false
+    let inComment = false
     for (const rawLine of source.split('\n')) {
+        if (inComment) {
+            if (rawLine.includes('-->')) inComment = false
+            continue
+        }
         if (/^```/.test(rawLine)) {
             inFence = !inFence
             continue
         }
         if (inFence) continue
+        if (/^ {0,3}<!--/.test(rawLine)) {
+            inComment = !rawLine.includes('-->')
+            continue
+        }
         const match = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(rawLine)
         if (!match) continue
         if (NO_TOC_MARKER.test(match[2])) continue
         const level = match[1].length
-        const text = match[2].trim()
+        const text = match[2].replace(HTML_COMMENT, '').trim()
         const base = slugify(text) || 'section'
         const count = seen.get(base) ?? 0
         seen.set(base, count + 1)
@@ -35,6 +45,23 @@ function extractHeadings(source: string): Heading[] {
         headings.push({ level, text, slug })
     }
     return headings
+}
+
+type MarkdownNode = { type: string; value?: string; children?: MarkdownNode[] }
+
+function remarkHideComments() {
+    function hideComments(node: MarkdownNode) {
+        if (!node.children) return
+        node.children = node.children.filter(child => {
+            if (child.type === 'html' && child.value?.trimStart().startsWith('<!--')) {
+                child.value = child.value.replace(HTML_COMMENT, '')
+                return Boolean(child.value.trim())
+            }
+            hideComments(child)
+            return true
+        })
+    }
+    return hideComments
 }
 
 function buildToc(headings: Heading[]): string {
@@ -138,7 +165,7 @@ export default function MarkdownRenderer({ children, localImages }: {
     })
     const components = makeComponents(headings, thumbnailWidths)
     return (
-        <Markdown components={components} urlTransform={(url, key, node) => {
+        <Markdown components={components} remarkPlugins={[remarkHideComments]} urlTransform={(url, key, node) => {
             if (node.tagName === 'img' && key === 'src' && url.startsWith('./')) {
                 return localImages?.get(url.slice(2))?.src ?? defaultUrlTransform(url)
             }
