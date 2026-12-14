@@ -6,6 +6,7 @@ import { shareText } from './social-share.mjs'
 
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 const length = text => Array.from(segmenter.segment(text)).length
+const blueskyImageLimit = 2_000_000
 
 export class PlatformResponseError extends Error {
     constructor(platform, operation, status) {
@@ -45,13 +46,35 @@ function checkImages(plan, { maxCount, maxBytes, types, altLimit }) {
     if (plan.images.length > maxCount) throw new Error(`Select at most ${maxCount} images`)
     for (const image of plan.images) {
         if (!types.includes(image.type)) throw new Error(`Unsupported image type: ${image.path}`)
-        if (statSync(image.file).size > maxBytes) {
+        if (maxBytes !== undefined && statSync(image.file).size > maxBytes) {
             throw new Error(`Selected image exceeds the ${maxBytes}-byte upload limit: ${image.path}`)
         }
         if (altLimit !== undefined && length(image.alt) > altLimit) {
             throw new Error(`Alt text exceeds the ${altLimit}-character limit: ${image.path}`)
         }
     }
+}
+
+async function blueskyAttachment(image) {
+    const original = readFileSync(image.file)
+    if (original.length <= blueskyImageLimit) return { body: original, type: image.type }
+
+    const { default: sharp } = await import('sharp')
+    try {
+        const source = sharp(original, { animated: true })
+        const { pages = 1 } = await source.metadata()
+        if (pages === 1) source.autoOrient()
+        for (const size of [2048, 1536, 1024, 768, 512]) {
+            const body = await source.clone()
+                .resize({ width: size, height: size, fit: 'inside', withoutEnlargement: true })
+                .webp({ quality: 85 })
+                .toBuffer()
+            if (body.length <= blueskyImageLimit) return { body, type: 'image/webp' }
+        }
+    } catch (cause) {
+        throw new Error(`Could not compress Bluesky attachment: ${image.path}`, { cause })
+    }
+    throw new Error(`Could not fit Bluesky attachment within ${blueskyImageLimit} bytes: ${image.path}`)
 }
 
 export function blueskyPublisher(env, request = fetch) {
@@ -66,12 +89,15 @@ export function blueskyPublisher(env, request = fetch) {
         }
         checkImages(plan, {
             maxCount: 4,
-            maxBytes: 2_000_000,
             types: ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif'],
             altLimit: 1000,
         })
         if (!env.BLUESKY_IDENTIFIER || !env.BLUESKY_APP_PASSWORD) {
             throw new Error('Set the Bluesky identifier and app password')
+        }
+        const attachments = []
+        for (const image of plan.images) {
+            attachments.push({ ...await blueskyAttachment(image), alt: image.alt })
         }
         const origin = originFor(env.BLUESKY_SERVICE || 'https://bsky.social', 'Bluesky')
         login ??= rpc(origin, 'com.atproto.server.createSession', 'sign-in', {
@@ -84,11 +110,11 @@ export function blueskyPublisher(env, request = fetch) {
 
         const headers = { Authorization: 'Bearer ' + accessJwt }
         const images = []
-        for (const image of plan.images) {
+        for (const image of attachments) {
             const { blob } = await rpc(origin, 'com.atproto.repo.uploadBlob', 'image upload', {
                 method: 'POST',
                 headers: { ...headers, 'Content-Type': image.type },
-                body: readFileSync(image.file),
+                body: image.body,
             })
             if (!blob) throw new Error('Bluesky did not return an uploaded image')
             images.push({ image: blob, alt: image.alt })

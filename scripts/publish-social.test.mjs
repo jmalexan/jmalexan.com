@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { randomBytes } from 'node:crypto'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import sharp from 'sharp'
 import { blueskyPublisher, mastodonPublisher, PlatformResponseError } from './social-publishers.mjs'
 import { openShareState } from './social-state.mjs'
 import { publishShares } from './publish-social.mjs'
@@ -36,6 +38,43 @@ test('Bluesky includes the link only when requested and uses UTF-8 facet offsets
     assert.equal(records[1].text, shareText({ ...plan, includeLink: true }))
     const { byteStart, byteEnd } = records[1].facets[0].index
     assert.equal(Buffer.from(records[1].text).subarray(byteStart, byteEnd).toString(), plan.url)
+})
+
+test('Bluesky compresses oversized uploads and preserves small uploads and alt text', async t => {
+    const directory = mkdtempSync(join(tmpdir(), 'bluesky-share-test-'))
+    t.after(() => rmSync(directory, { recursive: true, force: true }))
+    const large = join(directory, 'large.png')
+    const small = join(directory, 'small.png')
+    await sharp(randomBytes(900 * 900 * 3), { raw: { width: 900, height: 900, channels: 3 } })
+        .png().toFile(large)
+    await sharp({ create: { width: 1, height: 1, channels: 3, background: '#fff' } })
+        .png().toFile(small)
+    const original = readFileSync(large)
+    assert.ok(original.length > 2_000_000)
+
+    const uploads = []
+    const prepare = blueskyPublisher({ BLUESKY_IDENTIFIER: 'example.test', BLUESKY_APP_PASSWORD: 'fixture' },
+        async (url, options) => {
+            if (url.endsWith('createSession')) return Response.json({ did: 'did:plc:fixture', accessJwt: 'fixture' })
+            if (url.endsWith('uploadBlob')) {
+                uploads.push([options.headers['Content-Type'], options.body])
+                return Response.json({ blob: { ref: uploads.length } })
+            }
+            const { images } = JSON.parse(options.body).record.embed
+            assert.deepEqual(images.map(image => image.alt), ['Large fixture', 'Small fixture'])
+            return Response.json({ uri: 'at://did:plc:fixture/app.bsky.feed.post/fixture' })
+        })
+
+    await (await prepare({ ...plan, images: [
+        { file: large, path: 'large.png', type: 'image/png', alt: 'Large fixture' },
+        { file: small, path: 'small.png', type: 'image/png', alt: 'Small fixture' },
+    ] }))()
+    assert.equal(uploads[0][0], 'image/webp')
+    assert.ok(uploads[0][1].length <= 2_000_000)
+    const { width, height, format } = await sharp(uploads[0][1]).metadata()
+    assert.deepEqual({ width, height, format }, { width: 900, height: 900, format: 'webp' })
+    assert.deepEqual(uploads[1], ['image/png', readFileSync(small)])
+    assert.deepEqual(readFileSync(large), original)
 })
 
 test('Mastodon waits for media and posts with alt text and an idempotency key', async () => {

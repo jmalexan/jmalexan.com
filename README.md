@@ -62,8 +62,9 @@ is complete. Set these Actions variables and secrets for the destinations you us
 
 Set `ENABLE_SOCIAL_SHARING` to `true` only when ready for the next production
 deploy to share every currently published post you opted in. Image uploads use
-the selected files and pass their existing alt text. If a selected file exceeds
-a platform limit, choose a suitable share image before rerunning the job.
+the selected files and pass their existing alt text. For Bluesky, oversized
+attachments are compressed in memory before upload. Mastodon attachments must
+fit the instance's upload limit.
 
 The job records results in `shares.json` on the `social-share-state` branch,
 keyed by destination and post slug. A failed destination can retry independently.
