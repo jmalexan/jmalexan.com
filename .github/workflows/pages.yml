@@ -21,7 +21,11 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: npm run share -- validate
+      - run: npm run test:sharing
       - run: npm run build
+      - if: github.ref == 'refs/heads/main'
+        run: printf '%s\n' "$GITHUB_SHA" > out/_deployed-revision.txt
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4
         with:
@@ -44,3 +48,30 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  share:
+    if: github.ref == 'refs/heads/main' && vars.ENABLE_SOCIAL_SHARING == 'true'
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    concurrency:
+      group: social-sharing
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Share the deployed posts
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/publish-social.mjs
+        env:
+          ENABLE_SOCIAL_SHARING: ${{ vars.ENABLE_SOCIAL_SHARING }}
+          BLUESKY_IDENTIFIER: ${{ vars.BLUESKY_IDENTIFIER }}
+          BLUESKY_SERVICE: ${{ vars.BLUESKY_SERVICE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+          MASTODON_ORIGIN: ${{ vars.MASTODON_ORIGIN }}
+          MASTODON_ACCESS_TOKEN: ${{ secrets.MASTODON_ACCESS_TOKEN }}
