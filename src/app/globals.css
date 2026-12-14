@@ -84,20 +84,29 @@ html {
   height: 100dvh;
 }
 
-.markdown .md-photo-preview[open] {
-  @apply grid grid-rows-[auto_minmax(0,1fr)];
+.markdown .md-photo-preview > button {
+  @apply absolute z-10 h-11 w-11 bg-black font-mono;
 }
 
-.markdown .md-photo-controls {
-  @apply flex justify-center gap-4 p-4;
+.markdown .md-photo-close {
+  @apply right-0 top-0;
 }
 
-.markdown .md-photo-controls button {
-  @apply underline;
+.markdown .md-photo-previous,
+.markdown .md-photo-next {
+  @apply top-1/2 -translate-y-1/2;
 }
 
-.markdown .md-photo-controls button[aria-disabled="true"] {
-  @apply opacity-50;
+.markdown .md-photo-previous {
+  @apply left-0;
+}
+
+.markdown .md-photo-next {
+  @apply right-0;
+}
+
+.markdown .md-photo-preview > button[aria-disabled="true"] {
+  @apply text-white/50;
 }
 
 .markdown .md-photo-preview > img {

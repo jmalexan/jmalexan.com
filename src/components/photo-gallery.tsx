@@ -84,17 +84,16 @@ export default function PhotoGallery({ photos }: { photos: Photo[] }) {
                         move(event.key === 'ArrowLeft' ? -1 : 1)
                     }
                 }}>
-                <div className="md-photo-controls">
-                    <button type="button" autoFocus onClick={() => dialog.current?.close()}>Close</button>
-                    {preview && preview.row.length > 1 && (
-                        <>
-                            <button type="button" aria-disabled={preview.index === 0}
-                                onClick={() => move(-1)}>Previous</button>
-                            <button type="button" aria-disabled={preview.index === preview.row.length - 1}
-                                onClick={() => move(1)}>Next</button>
-                        </>
-                    )}
-                </div>
+                <button className="md-photo-close" type="button" aria-label="Close preview"
+                    autoFocus onClick={() => dialog.current?.close()}>x</button>
+                {preview && preview.row.length > 1 && (
+                    <>
+                        <button className="md-photo-previous" type="button" aria-label="Previous image"
+                            aria-disabled={preview.index === 0} onClick={() => move(-1)}>{'<-'}</button>
+                        <button className="md-photo-next" type="button" aria-label="Next image"
+                            aria-disabled={preview.index === preview.row.length - 1} onClick={() => move(1)}>{'->'}</button>
+                    </>
+                )}
                 {photo && (
                     // The preview uses the full-resolution original.
                     // eslint-disable-next-line @next/next/no-img-element
