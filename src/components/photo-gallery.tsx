@@ -1,10 +1,16 @@
 'use client'
 
 import { getImageProps } from 'next/image'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { type MouseEvent, useCallback, useEffect, useRef, useState } from 'react'
 
 type Photo = { src?: string; alt?: string; thumbnailWidth?: number }
 type PreviewPhoto = { src: string; alt?: string; thumbnail?: string; position: number }
+
+function handlePhotoLink(event: MouseEvent<HTMLAnchorElement>, activate?: () => void) {
+    if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    event.preventDefault()
+    activate?.()
+}
 
 // Match the gallery's mobile stack and its desktop rows within the 48rem container.
 function thumbnailSizes(photoCount: number) {
@@ -56,8 +62,16 @@ function PreviewImage({ src, alt, thumbnail }: PreviewPhoto) {
     }, [src, thumbnail])
 
     // Show the selected thumbnail until its full-resolution image is ready.
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={originalReady ? src : thumbnail || src} alt={alt ?? ''} />
+    return (
+        <a className="md-photo-original" href={src} target="_blank" rel="noreferrer"
+            aria-label={alt ? undefined : 'Open original image'}
+            onClick={event => {
+                if (event.detail !== 0) handlePhotoLink(event)
+            }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={originalReady ? src : thumbnail || src} alt={alt ?? ''} />
+        </a>
+    )
 }
 
 export default function PhotoGallery({ photos }: { photos: Photo[] }) {
@@ -112,11 +126,18 @@ export default function PhotoGallery({ photos }: { photos: Photo[] }) {
                 {photos.map(({ src, alt, thumbnailWidth }, index) => (
                     <figure className="md-figure" key={index}>
                         {src && (
-                            <button className="md-photo-trigger" type="button"
+                            <a className="md-photo-trigger" href={src}
                                 aria-label={alt ? `Preview: ${alt}` : 'Preview image'}
-                                aria-haspopup="dialog" onClick={() => openPreview(index)}>
+                                aria-haspopup="dialog"
+                                onClick={event => handlePhotoLink(event, () => openPreview(index))}
+                                onKeyDown={event => {
+                                    if (event.key === ' ') {
+                                        event.preventDefault()
+                                        openPreview(index)
+                                    }
+                                }}>
                                 <GalleryThumbnail src={src} alt={alt ?? ''} thumbnailWidth={thumbnailWidth} count={photos.length} />
-                            </button>
+                            </a>
                         )}
                         {alt && <figcaption>{alt}</figcaption>}
                     </figure>
