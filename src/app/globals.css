@@ -59,6 +59,10 @@ html {
   @apply flex flex-col md:flex-row gap-4 my-4 items-start;
 }
 
+.markdown .md-gallery:has(> .md-figure:nth-child(4)) {
+  @apply md:grid md:grid-cols-3;
+}
+
 .markdown .md-gallery > .md-figure {
   @apply flex-1 min-w-0 basis-0;
 }
@@ -69,4 +73,33 @@ html {
 
 .markdown .md-figure figcaption {
   @apply text-sm italic text-center mt-2;
+}
+
+.markdown .md-photo-trigger {
+  @apply block w-full cursor-zoom-in;
+}
+
+.markdown .md-photo-preview {
+  @apply fixed inset-0 m-0 h-full w-full max-h-none max-w-none bg-black text-white;
+  height: 100dvh;
+}
+
+.markdown .md-photo-preview[open] {
+  @apply grid grid-rows-[auto_minmax(0,1fr)];
+}
+
+.markdown .md-photo-controls {
+  @apply flex justify-center gap-4 p-4;
+}
+
+.markdown .md-photo-controls button {
+  @apply underline;
+}
+
+.markdown .md-photo-controls button[aria-disabled="true"] {
+  @apply opacity-50;
+}
+
+.markdown .md-photo-preview > img {
+  @apply h-full w-full object-contain;
 }

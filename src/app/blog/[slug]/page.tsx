@@ -1,18 +1,12 @@
-import { existsSync, readFileSync, readdirSync } from "fs"
+import { findPosts, postImages, readPost } from "@/libs/posts"
 import MarkdownRenderer from "@/components/markdown-renderer"
 import { notFound } from "next/navigation"
-import matter from 'gray-matter';
 import type { Metadata } from "next";
 
-// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
-// Remove this opt-out after verifying the segment passes validation without it.
-// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
-export const instant = false;
-
 function loadPost(slug: string) {
-    const postFile = findPostBySlug(slug);
-    if (!postFile) return undefined;
-    return matter(readFileSync(`md/posts/${postFile}`, 'utf8'));
+    const post = findPosts().get(slug);
+    if (!post) return undefined;
+    return { ...readPost(post.path), directory: post.directory };
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -34,12 +28,16 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
         return notFound();
     }
 
-    const { data: frontmatter, content } = post;
+    const { data: frontmatter, content, directory } = post;
+    const localImages = directory ? new Map(postImages(directory).map(({ name }) => {
+        const encoded = encodeURIComponent(name);
+        return [encoded, `/blog/${encodeURIComponent(slug)}/media/${encoded}`];
+    })) : undefined;
     return (<>
         {frontmatter.title && <h1 className="text-4xl mb-1 font-bold">{frontmatter.title}</h1>}
         {frontmatter.timePublished && <p className="mb-3"><em>{new Date(frontmatter.timePublished).toDateString()}</em></p>}
         <div className="markdown">
-            <MarkdownRenderer>{content}</MarkdownRenderer>
+            <MarkdownRenderer localImages={localImages}>{content}</MarkdownRenderer>
         </div>
     </>
     )
@@ -47,17 +45,5 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
 }
 
 export async function generateStaticParams() {
-    return readdirSync('md/posts').map((fileName) => ({
-        slug: fileName.replace(/\.md$|\.mdx$/, ''),
-    }));
-}
-
-function findPostBySlug(slug: string) {
-    for (const ext of ['md', 'mdx']) {
-        const file = `${slug}.${ext}`;
-        if (existsSync(`md/posts/${file}`)) {
-            return file;
-        }
-    }
-    return undefined;
+    return Array.from(findPosts().keys()).map(slug => ({ slug }));
 }

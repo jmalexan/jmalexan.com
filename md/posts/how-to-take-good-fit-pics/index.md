@@ -25,51 +25,51 @@ Considering the lighting you’d like for your shot can help you schedule things
 ### Everyone edit your photos NOW
 Regardless of whether you’re taking your photo on a $3000 dollar mirrorless camera or a $300 Android phone, you should be editing your photos.  Most phone photo gallery apps will have solid editing features built in, or you can look into free apps such as Snapseed, or the mobile version of Lightroom has an alright free set of features.  When editing photos, the easiest way to tell what a slider does is just to drag it left and right and see what it changes.  Typically when I edit, I’m just fiddling with the knobs until I hit a level with one that makes me go “oooh yeah nice” and then move on to the next one.  Play around with it!  When you open your photos in the editing app, there’s a few dials I typically look for that can be really impactful for controlling how your photos look.  Here’s some examples of each using one of my spring fit battle vote-in pics.
 
-![Before Crop](/images/fitpics/pic-pre-crop.jpg) ![After Crop](/images/fitpics/pic-original.jpg)
+![Before Crop](./pic-pre-crop.jpg) ![After Crop](./pic-original.jpg)
 
 **Crop**: First up is to crop the image, which is just zooming in to the original picture to frame the contents (you, in this case) in a way that looks satisfying.  This also includes rotation, because it’s pretty likely even if using a tripod that your camera is not the at the exact angle you want it at, whether that’s level or some other off angle.  There’s of course a small reduction in quality the more you zoom, but even if you’re punching in 1.5x to 2x the better framing of the shot will likely be worth the tradeoff.  In my pic’s case, I felt I was pretty small in the frame for this pic, and I was also off center, so I cropped in and to the side a bit until I was a good size in the frame and also centered to my eye.
 
 
 
-![-2 Exposure](/images/fitpics/pic-exposure-low.jpg) ![Original](/images/fitpics/pic-original.jpg) ![+2 Exposure](/images/fitpics/pic-exposure-high.jpg)
+![-2 Exposure](./pic-exposure-low.jpg) ![Original](./pic-original.jpg) ![+2 Exposure](./pic-exposure-high.jpg)
 
 **Exposure**: A slider that lets you make the entirety of an image brighter or darker.  Note that it’s generally always better to dial this in while you are taking the picture itself, a well exposed picture will usually look better than a picture that has had its exposure modified in edit quite a bit.
 
 
 
-![-50 Contrast](/images/fitpics/pic-contrast-low.jpg) ![Original](/images/fitpics/pic-original.jpg) ![+50 Contrast](/images/fitpics/pic-contrast-high.jpg)
+![-50 Contrast](./pic-contrast-low.jpg) ![Original](./pic-original.jpg) ![+50 Contrast](./pic-contrast-high.jpg)
 
 **Contrast**: more contrast makes the brighter parts of the image brighter while also making the darker parts darker.  It can also give colors a bit more depth and separation, without affecting their saturation much.
 
 
 
-![-50 Highlights](/images/fitpics/pic-highlights-low.jpg) ![Original](/images/fitpics/pic-original.jpg) ![+50 Highlights](/images/fitpics/pic-highlights-high.jpg)
+![-50 Highlights](./pic-highlights-low.jpg) ![Original](./pic-original.jpg) ![+50 Highlights](./pic-highlights-high.jpg)
 
-![-50 Shadows](/images/fitpics/pic-shadows-low.jpg) ![Original](/images/fitpics/pic-original.jpg) ![+50 Shadows](/images/fitpics/pic-shadows-high.jpg)
+![-50 Shadows](./pic-shadows-low.jpg) ![Original](./pic-original.jpg) ![+50 Shadows](./pic-shadows-high.jpg)
 
 **Highlights/Shadows**: Like contrast but only for one half at a time.  These can be useful if your white clothes are getting washed out and too bright to look at, or your black clothes are indiscernible amorphous blobs on your body.  For the example image, highlights is most visible in the white of my shirt, and the shadows is most visible in the rocks at my feet or the side of my boot, or even my hair.
 
 
 
-![Original](/images/fitpics/pic-close-original.jpg) ![+50 Texture, 100 Sharpness](/images/fitpics/pic-close-detailed.jpg)
+![Original](./pic-close-original.jpg) ![+50 Texture, 100 Sharpness](./pic-close-detailed.jpg)
 
 **Texture/Sharpness**: Somewhat similar settings that control how much detail you see in the small scale stuff of the photo.  Particularly relevant for bringing out the details in fabrics.  Mess with both to see what the differences are between the two, applying both is often good!
 
 
 
-![-50 Vibrance](/images/fitpics/pic-vibrance-low.jpg) ![Original](/images/fitpics/pic-original.jpg) ![+50 Vibrance](/images/fitpics/pic-vibrance-high.jpg)
+![-50 Vibrance](./pic-vibrance-low.jpg) ![Original](./pic-original.jpg) ![+50 Vibrance](./pic-vibrance-high.jpg)
 
 **Saturation/Vibrance**: These two dials can make your colors *really* pop.  Vibrance takes a bit more tame of an approach than Saturation, which can sometimes brighten some colors to the point of looking unreal, but sometimes looking unreal is a good thing.
 
 
 
-![-500 Temp](/images/fitpics/pic-temp-blue.jpg) ![Original](/images/fitpics/pic-original.jpg) ![+500 Temp](/images/fitpics/pic-temp-orange.jpg)
+![-500 Temp](./pic-temp-blue.jpg) ![Original](./pic-original.jpg) ![+500 Temp](./pic-temp-orange.jpg)
 
 **Color Temperature/Tint**: The temperature controls how blue vs orange the picture looks.  This is mostly concerned with the temperature of the illuminating light in your picture, and whether you want to modify the color temp of the pic to make it look like the light is pure white, or maybe to shift a more pure white light in the direction of something more colorful.  Highly recommend messing with this knob in particular, try shifting this more orange and see how it looks, a nice slight orange tint can give a photo a kinda retro, mid-summer feel that can be quite nice.  Tint is another dimension of a similar thing, but between green and magenta instead of blue and orange.  I find that sometimes shifting things a touch towards magenta can make my skin look a bit more alive, but I definitely use this slider much less than Temperature.
 
 
 
-![Original](/images/fitpics/pic-original.jpg) ![Vignette](/images/fitpics/pic-vignette.jpg)
+![Original](./pic-original.jpg) ![Vignette](./pic-vignette.jpg)
 
 **Vignette**: More of an overlay effect than color processing, a Vignette is a fuzzy rounded overlay applied on top of a photo that darkens the sides and corners of a photo while leaving the center more untouched.  This sort of mimics the look of some camera lenses that can have this effect naturally.  It has the effect of drawing attention towards the center of the picture, which is typically where you will be standing.
 
@@ -80,7 +80,7 @@ There’s plenty more settings you can fiddle with, but those are the core that 
 
 For this photo, I gave it a slight bump to contrast (it had plenty just in the scene already), +75 vibrance, turned down specifically the blues in the color mixer so my jeans didn’t look so iridescent, +25 texture and +40 sharpness to give my clothes texture, added a vignette to deemphasize my surroundings in the pic, and upped the color temperature to give it a bit of an orange tint to make it “feel like summer”, and *voilà* an edited fit battle fit pic.
 
-![Original](/images/fitpics/pic-original.jpg) ![Final](/images/fitpics/pic-final.jpg)
+![Original](./pic-original.jpg) ![Final](./pic-final.jpg)
 
 ## I just have this dumbass phone how do I make it take good photos
 
@@ -101,7 +101,7 @@ Most dedicated cameras will take better photos at a baseline than a phone camera
 
 Most of the core camera settings you need to be aware of involve making sure that the camera is exposed correctly for the shot, e.g. for a fit pic that you can see yourself clearly enough (or enough that you can make it clear in the edit).  There are 3 different settings that a camera has to dial this in: aperture, shutter speed, and ISO.  Each of these settings not only affects how bright or dark the image is, but has a secondary effect that is worth considering.
 
-![The Exposure Triangle](/images/exposure-triangle.webp)
+![The Exposure Triangle](./exposure-triangle.webp)
 
 ### Aperture
 IMO the most important control to be aware of for fit pics.  The aperture is the size of the hole that the light passes through on the way to the camera, and your camera can control the size of that hole.  The bigger the hole, the more light comes through, the brighter the image is.  However, due to physics, making the hole bigger also has the effect of making anything closer or further away than the point where the camera is focused blurrier.  This, for fit pics, is often really cool.  When I take fit pics I typically want as much of that blur (called depth-of-field) as I can, it looks really nice, so I’ll usually put my camera in some kind of “aperture lock” mode and force it to be as open as it can be.  Note that aperture is measured as the denominator of a fraction, so a bigger number counterintuitively means the hole is smaller, bringing in less light, and causing less blur.  This means I typically shoot with as “small” of an aperture value as I can, to open the hole up wide and get lots of light and lots of blur.

@@ -1,15 +1,7 @@
-import Markdown, { type Components } from 'react-markdown'
+import Markdown, { defaultUrlTransform, type Components } from 'react-markdown'
+import PhotoGallery from './photo-gallery'
 
 type Heading = { level: number; text: string; slug: string }
-
-function Figure({ src, alt }: { src?: string; alt?: string }) {
-    return (
-        <figure className="md-figure">
-            {src && <img src={src} alt={alt ?? ''} />}
-            {alt && <figcaption>{alt}</figcaption>}
-        </figure>
-    )
-}
 
 function slugify(text: string): string {
     return text
@@ -121,25 +113,33 @@ function makeComponents(headings: Heading[]): Components {
             if (!allImages) {
                 return <p>{children}</p>
             }
-            return (
-                <div className="md-gallery">
-                    {nonWhitespace.map((c, i) => {
-                        if (c.type !== 'element') return null
-                        const { src, alt } = c.properties as {
-                            src?: string
-                            alt?: string
-                        }
-                        return <Figure key={i} src={src} alt={alt} />
-                    })}
-                </div>
-            )
+            return <PhotoGallery photos={nonWhitespace.flatMap(child => {
+                if (child.type !== 'element') return []
+                const { src, alt } = child.properties
+                return [{
+                    src: typeof src === 'string' ? src : undefined,
+                    alt: typeof alt === 'string' ? alt : undefined,
+                }]
+            })} />
         },
     }
 }
 
-export default function MarkdownRenderer({ children }: { children: string }) {
+export default function MarkdownRenderer({ children, localImages }: {
+    children: string
+    localImages?: ReadonlyMap<string, string>
+}) {
     const headings = extractHeadings(children)
     const processed = preprocess(children, headings)
     const components = makeComponents(headings)
-    return <Markdown components={components}>{processed}</Markdown>
+    return (
+        <Markdown components={components} urlTransform={(url, key, node) => {
+            if (node.tagName === 'img' && key === 'src' && url.startsWith('./')) {
+                return localImages?.get(url.slice(2)) ?? defaultUrlTransform(url)
+            }
+            return defaultUrlTransform(url)
+        }}>
+            {processed}
+        </Markdown>
+    )
 }
