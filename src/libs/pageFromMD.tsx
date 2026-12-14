@@ -7,10 +7,10 @@ function firstHeading(source: string): string | undefined {
     return match?.[1].trim()
 }
 
-export default function pageFromMD(path: string) {
+export default function pageFromMD(path: string, canonical: string) {
     const source = readFileSync(path, 'utf8')
     const title = firstHeading(source)
-    const metadata: Metadata = title ? { title } : {}
+    const metadata: Metadata = { title, alternates: { canonical } }
     const Page = () => (
         <div className="markdown"><MarkdownRenderer>{source}</MarkdownRenderer></div>
     )

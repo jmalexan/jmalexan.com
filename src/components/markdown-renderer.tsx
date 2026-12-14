@@ -63,7 +63,7 @@ function extractText(node: unknown): string {
     return ''
 }
 
-function makeComponents(headings: Heading[]): Components {
+function makeComponents(headings: Heading[], thumbnailWidths: ReadonlyMap<string, number>): Components {
     const bySlug = (() => {
         const m = new Map<string, string[]>()
         for (const h of headings) {
@@ -119,6 +119,7 @@ function makeComponents(headings: Heading[]): Components {
                 return [{
                     src: typeof src === 'string' ? src : undefined,
                     alt: typeof alt === 'string' ? alt : undefined,
+                    thumbnailWidth: typeof src === 'string' ? thumbnailWidths.get(src) : undefined,
                 }]
             })} />
         },
@@ -127,15 +128,19 @@ function makeComponents(headings: Heading[]): Components {
 
 export default function MarkdownRenderer({ children, localImages }: {
     children: string
-    localImages?: ReadonlyMap<string, string>
+    localImages?: ReadonlyMap<string, { src: string; thumbnailWidth?: number }>
 }) {
     const headings = extractHeadings(children)
     const processed = preprocess(children, headings)
-    const components = makeComponents(headings)
+    const thumbnailWidths = new Map<string, number>()
+    localImages?.forEach(image => {
+        if (image.thumbnailWidth) thumbnailWidths.set(image.src, image.thumbnailWidth)
+    })
+    const components = makeComponents(headings, thumbnailWidths)
     return (
         <Markdown components={components} urlTransform={(url, key, node) => {
             if (node.tagName === 'img' && key === 'src' && url.startsWith('./')) {
-                return localImages?.get(url.slice(2)) ?? defaultUrlTransform(url)
+                return localImages?.get(url.slice(2))?.src ?? defaultUrlTransform(url)
             }
             return defaultUrlTransform(url)
         }}>

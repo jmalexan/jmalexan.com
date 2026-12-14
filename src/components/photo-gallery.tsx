@@ -1,8 +1,39 @@
 'use client'
 
+import { getImageProps } from 'next/image'
 import { useRef, useState } from 'react'
 
-type Photo = { src?: string; alt?: string }
+type Photo = { src?: string; alt?: string; thumbnailWidth?: number }
+
+// Match the gallery's mobile stack and its desktop rows within the 48rem container.
+function thumbnailSizes(photoCount: number) {
+    const columns = Math.min(photoCount, 3)
+    return `(min-width: 768px) calc((48rem - 2.5rem - ${columns - 1}rem) / ${columns}), calc(100vw - 2.5rem)`
+}
+
+function GalleryThumbnail({ src, alt, thumbnailWidth, count }: {
+    src: string
+    alt: string
+    thumbnailWidth?: number
+    count: number
+}) {
+    const responsive = thumbnailWidth ? getImageProps({
+        src,
+        alt,
+        fill: true,
+        sizes: thumbnailSizes(count),
+        loader: ({ src, width }) => `${src.replace(/\/media\/([^/]+)$/, '/media/thumbnails/$1')}/${width}.webp`,
+    }).props : undefined
+
+    const srcSet = responsive?.srcSet?.split(', ')
+        .filter(candidate => Number(candidate.split(' ').at(-1)?.slice(0, -1)) <= (thumbnailWidth ?? 0))
+        .join(', ') || undefined
+
+    // Keep the existing intrinsic layout and original URL as the fallback.
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img alt={alt} loading={srcSet ? responsive?.loading : undefined} sizes={srcSet ? responsive?.sizes : undefined}
+        srcSet={srcSet} src={src} />
+}
 
 export default function PhotoGallery({ photos }: { photos: Photo[] }) {
     const gallery = useRef<HTMLDivElement>(null)
@@ -32,13 +63,13 @@ export default function PhotoGallery({ photos }: { photos: Photo[] }) {
     return (
         <>
             <div className="md-gallery" ref={gallery}>
-                {photos.map(({ src, alt }, index) => (
+                {photos.map(({ src, alt, thumbnailWidth }, index) => (
                     <figure className="md-figure" key={index}>
                         {src && (
                             <button className="md-photo-trigger" type="button"
                                 aria-label={alt ? `Preview: ${alt}` : 'Preview image'}
                                 aria-haspopup="dialog" onClick={() => openPreview(index)}>
-                                <img src={src} alt={alt ?? ''} />
+                                <GalleryThumbnail src={src} alt={alt ?? ''} thumbnailWidth={thumbnailWidth} count={photos.length} />
                             </button>
                         )}
                         {alt && <figcaption>{alt}</figcaption>}
@@ -64,7 +95,11 @@ export default function PhotoGallery({ photos }: { photos: Photo[] }) {
                         </>
                     )}
                 </div>
-                {photo && <img src={photo.src} alt={photo.alt ?? ''} />}
+                {photo && (
+                    // The preview uses the full-resolution original.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={photo.src} alt={photo.alt ?? ''} />
+                )}
             </dialog>
         </>
     )

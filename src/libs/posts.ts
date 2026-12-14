@@ -36,6 +36,25 @@ export function readPost(path: string) {
     return matter(readFileSync(path, 'utf8'))
 }
 
+export function postPath(slug: string) {
+    return `/blog/${encodeURIComponent(slug)}/`
+}
+
+type ListedPost = { slug: string; title: string; timePublished: string }
+
+export function listedPosts(): ListedPost[] {
+    const listed: ListedPost[] = []
+    findPosts().forEach(({ path, slug }) => {
+        const { data } = readPost(path)
+        if (data.title && data.published && data.timePublished) {
+            listed.push({ slug, title: data.title, timePublished: data.timePublished })
+        }
+    })
+    return listed.sort((a, b) =>
+        new Date(b.timePublished).getTime() - new Date(a.timePublished).getTime()
+    )
+}
+
 const imageTypes: Record<string, string> = {
     avif: 'image/avif',
     gif: 'image/gif',
