@@ -68,7 +68,7 @@ html {
 }
 
 .markdown .md-figure img {
-  @apply w-full h-auto rounded outline outline-1 -outline-offset-1 outline-white/20;
+  @apply w-full h-auto outline outline-1 outline-white/20;
 }
 
 .markdown .md-figure figcaption {
