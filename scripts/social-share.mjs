@@ -2,6 +2,7 @@ import {
     copyFileSync, mkdirSync, mkdtempSync, realpathSync, renameSync, rmdirSync, rmSync, writeFileSync,
 } from 'node:fs'
 import { basename, dirname, join, relative } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import Markdown, { defaultUrlTransform } from 'react-markdown'
@@ -68,13 +69,14 @@ function sharingPlan(post, { manual = false } = {}) {
     const enabled = destinations.filter(destination => data.share?.[destination] === true)
     if (!manual && !enabled.length) return undefined
 
-    const { text, images = [] } = data.share ?? {}
+    const { text, images = [], includeLink = true } = data.share ?? {}
     if (typeof text !== 'string' || !text.trim()) throw new Error('Set share.text to prepare a share')
     if (!Array.isArray(images)) throw new Error('share.images must be a list')
+    if (typeof includeLink !== 'boolean') throw new Error('share.includeLink must be true or false')
     const url = new URL(postPath(post.slug), siteUrl).href
     const captions = images.length ? captionsByImage(content) : new Map()
     const selected = images.map(image => resolveImage(post, image, captions))
-    return { url, text, destinations: enabled, images: selected }
+    return { slug: post.slug, url, text, includeLink, destinations: enabled, images: selected }
 }
 
 function planFor(post, options) {
@@ -85,10 +87,18 @@ function planFor(post, options) {
     }
 }
 
+export function automaticSharePlans(posts = findPosts()) {
+    return [...posts.values()].map(post => planFor(post)).filter(Boolean)
+}
+
+export function shareText(plan) {
+    return plan.includeLink ? `${plan.text}\n\n${plan.url}` : plan.text
+}
+
 function exportManual(plan, directory) {
     const temporary = mkdtempSync(join(dirname(directory), '.share-'))
     try {
-        writeFileSync(join(temporary, 'discord.txt'), `${plan.text}\n\n${plan.url}\n`)
+        writeFileSync(join(temporary, 'discord.txt'), `${shareText(plan)}\n`)
         writeFileSync(join(temporary, 'instagram.txt'), `${plan.text}\n`)
 
         const captions = plan.images.map(({ file, alt }, index) => {
@@ -113,7 +123,7 @@ function exportManual(plan, directory) {
 function main([command, slug, directory, ...extra]) {
     const posts = findPosts()
     if (command === 'validate' && !slug) {
-        const count = [...posts.values()].map(post => planFor(post)).filter(Boolean).length
+        const count = automaticSharePlans(posts).length
         console.log(`Validated ${count} opted-in posts for social sharing.`)
         return
     }
@@ -131,6 +141,7 @@ function main([command, slug, directory, ...extra]) {
     if (command === 'preview') {
         console.log(JSON.stringify({
             ...plan,
+            postText: shareText(plan),
             images: plan.images.map(({ path, alt, type }) => ({ path, alt, type })),
         }, null, 2))
     } else {
@@ -139,9 +150,11 @@ function main([command, slug, directory, ...extra]) {
     }
 }
 
-try {
-    main(process.argv.slice(2))
-} catch (error) {
-    console.error(error.message)
-    process.exitCode = 1
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+    try {
+        main(process.argv.slice(2))
+    } catch (error) {
+        console.error(error.message)
+        process.exitCode = 1
+    }
 }
