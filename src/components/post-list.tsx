@@ -1,5 +1,4 @@
-import { readFileSync, readdirSync } from "fs";
-import matter from "gray-matter";
+import { findPosts, readPost } from "@/libs/posts";
 
 type PostMeta = {
     title?: string;
@@ -10,11 +9,10 @@ type PostMeta = {
 type PublishedPost = PostMeta & { title: string; published: true; timePublished: string };
 
 export default function PostList({ maxItems, andMore = false }: { maxItems?: number, andMore?: boolean }) {
-    const posts = readdirSync('md/posts');
-    const all: PostMeta[] = posts.map(post => {
-        const { data } = matter(readFileSync(`md/posts/${post}`, 'utf8'));
-        return { ...data, slug: post.replace(/\.md$|\.mdx$/, '') };
-    })
+    const all: PostMeta[] = Array.from(findPosts().values()).map(({ path, slug }) => {
+        const { data } = readPost(path);
+        return { ...data, slug };
+    });
     let fms = all.filter((fm): fm is PublishedPost => !!(fm.title && fm.published && fm.timePublished))
     fms.sort((a, b) => {
         return new Date(b.timePublished).getTime() - new Date(a.timePublished).getTime();
