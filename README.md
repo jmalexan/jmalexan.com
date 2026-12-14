@@ -19,4 +19,25 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deployment
 
-GitLab Pages publishes `out/` from successful default-branch builds.
+GitHub Pages publishes `out/` from successful builds on `main`.
+
+## Social sharing
+
+Use the `share` fields in [the post template](templates/blog-post.md) to opt in
+to automatic sharing on Bluesky or Mastodon. Both `published: true` and the
+destination's share flag must be set. Supply social copy in `share.text` and
+list any images, in order, in `share.images`. Each selected image must appear in the post so the share can
+reuse its alt text. Use `./filename.jpg` for an image in the post folder or an
+existing `/images/…` path.
+
+```bash
+npm run share -- validate
+npm run share -- preview SLUG
+npm run share -- manual SLUG OUTPUT_DIRECTORY
+```
+
+The validation command checks all posts that opt in to automatic sharing.
+Running the manual command for a published post reuses the share text and images, regardless of the automatic
+flags. It creates a new directory with ordered image copies, their alt text,
+Discord text with the post URL, and the Instagram caption.
+These commands make no network requests and do not publish social posts.
