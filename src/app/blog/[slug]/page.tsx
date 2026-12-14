@@ -1,5 +1,5 @@
 import { findPosts, postImages, postPath, readPost } from "@/libs/posts"
-import { thumbnailWidth } from "@/libs/gallery-thumbnails"
+import { galleryImageDimensions } from "@/libs/gallery-thumbnails"
 import MarkdownRenderer from "@/components/markdown-renderer"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next";
@@ -35,9 +35,11 @@ export default async function Post({ params }: PageProps<"/blog/[slug]">) {
     const { data: frontmatter, content, directory } = post;
     const localImages = directory ? new Map(await Promise.all(postImages(directory).map(async image => {
         const encoded = encodeURIComponent(image.name);
+        const { width, height } = await galleryImageDimensions(directory, image.name);
         return [encoded, {
             src: `${postPath(slug)}media/${encoded}`,
-            thumbnailWidth: await thumbnailWidth(directory, image),
+            aspectRatio: width && height ? width / height : undefined,
+            thumbnailWidth: image.type === 'image/jpeg' ? width : undefined,
         }] as const;
     }))) : undefined;
     return (<>

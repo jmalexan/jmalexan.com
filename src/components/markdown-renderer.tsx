@@ -2,6 +2,7 @@ import Markdown, { defaultUrlTransform, type Components } from 'react-markdown'
 import PhotoGallery from './photo-gallery'
 
 type Heading = { level: number; text: string; slug: string }
+type LocalImage = { src: string; aspectRatio?: number; thumbnailWidth?: number }
 
 function slugify(text: string): string {
     return text
@@ -90,7 +91,7 @@ function extractText(node: unknown): string {
     return ''
 }
 
-function makeComponents(headings: Heading[], thumbnailWidths: ReadonlyMap<string, number>): Components {
+function makeComponents(headings: Heading[], imagesBySrc: ReadonlyMap<string, LocalImage>): Components {
     const bySlug = (() => {
         const m = new Map<string, string[]>()
         for (const h of headings) {
@@ -146,7 +147,7 @@ function makeComponents(headings: Heading[], thumbnailWidths: ReadonlyMap<string
                 return [{
                     src: typeof src === 'string' ? src : undefined,
                     alt: typeof alt === 'string' ? alt : undefined,
-                    thumbnailWidth: typeof src === 'string' ? thumbnailWidths.get(src) : undefined,
+                    ...(typeof src === 'string' ? imagesBySrc.get(src) : undefined),
                 }]
             })} />
         },
@@ -155,15 +156,13 @@ function makeComponents(headings: Heading[], thumbnailWidths: ReadonlyMap<string
 
 export default function MarkdownRenderer({ children, localImages }: {
     children: string
-    localImages?: ReadonlyMap<string, { src: string; thumbnailWidth?: number }>
+    localImages?: ReadonlyMap<string, LocalImage>
 }) {
     const headings = extractHeadings(children)
     const processed = preprocess(children, headings)
-    const thumbnailWidths = new Map<string, number>()
-    localImages?.forEach(image => {
-        if (image.thumbnailWidth) thumbnailWidths.set(image.src, image.thumbnailWidth)
-    })
-    const components = makeComponents(headings, thumbnailWidths)
+    const imagesBySrc = new Map<string, LocalImage>()
+    localImages?.forEach(image => imagesBySrc.set(image.src, image))
+    const components = makeComponents(headings, imagesBySrc)
     return (
         <Markdown components={components} remarkPlugins={[remarkHideComments]} urlTransform={(url, key, node) => {
             if (node.tagName === 'img' && key === 'src' && url.startsWith('./')) {

@@ -1,27 +1,34 @@
 'use client'
 
 import { getImageProps } from 'next/image'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, type ReactEventHandler, useCallback, useEffect, useRef, useState } from 'react'
 
-type Photo = { src?: string; alt?: string; thumbnailWidth?: number }
+type Photo = { src?: string; alt?: string; aspectRatio?: number; thumbnailWidth?: number }
 
-// Match the gallery's mobile stack and its desktop rows within the 48rem container.
-function thumbnailSizes(photoCount: number) {
-    const columns = Math.min(photoCount, 3)
-    return `(min-width: 768px) calc((48rem - 2.5rem - ${columns - 1}rem) / ${columns}), calc(100vw - 2.5rem)`
+const PHOTOS_PER_ROW = 3
+
+function photoWidth(container: string, ratio: number, rowRatio: number, columns: number, previousRowRatio?: number) {
+    const fullRowWidth = `calc((${container} - ${columns - 1}rem) * ${ratio / rowRatio})`
+    if (previousRowRatio === undefined) return fullRowWidth
+
+    // Keep a partial row at the previous row's height when it fits.
+    const previousRowWidth = `calc((${container} - ${PHOTOS_PER_ROW - 1}rem) * ${ratio / previousRowRatio})`
+    return `min(${fullRowWidth}, ${previousRowWidth})`
 }
 
-function GalleryThumbnail({ src, alt, thumbnailWidth, count }: {
+function GalleryThumbnail({ src, alt, thumbnailWidth, aspectRatio, desktopWidth, onLoad }: {
     src: string
     alt: string
     thumbnailWidth?: number
-    count: number
+    aspectRatio?: number
+    desktopWidth: string
+    onLoad?: ReactEventHandler<HTMLImageElement>
 }) {
     const responsive = thumbnailWidth ? getImageProps({
         src,
         alt,
         fill: true,
-        sizes: thumbnailSizes(count),
+        sizes: `(min-width: 768px) ${desktopWidth}, calc(100vw - 2.5rem)`,
         loader: ({ src, width }) => `${src.replace(/\/media\/([^/]+)$/, '/media/thumbnails/$1')}/${width}.webp`,
     }).props : undefined
 
@@ -29,10 +36,9 @@ function GalleryThumbnail({ src, alt, thumbnailWidth, count }: {
         .filter(candidate => Number(candidate.split(' ').at(-1)?.slice(0, -1)) <= (thumbnailWidth ?? 0))
         .join(', ') || undefined
 
-    // Keep the existing intrinsic layout and original URL as the fallback.
     // eslint-disable-next-line @next/next/no-img-element
     return <img alt={alt} loading={srcSet ? responsive?.loading : undefined} sizes={srcSet ? responsive?.sizes : undefined}
-        srcSet={srcSet} src={src} />
+        srcSet={srcSet} src={src} style={{ aspectRatio }} onLoad={onLoad} />
 }
 
 export default function PhotoGallery({ photos }: { photos: Photo[] }) {
@@ -40,6 +46,22 @@ export default function PhotoGallery({ photos }: { photos: Photo[] }) {
     const previewPhotos = photos.filter(photo => photo.src)
     const photoCount = previewPhotos.length
     const [previewIndex, setPreviewIndex] = useState<number>()
+    const [loadedRatios, setLoadedRatios] = useState<ReadonlyMap<string, number>>(new Map())
+    const rows = Array.from({ length: Math.ceil(photos.length / PHOTOS_PER_ROW) }, (_, index) =>
+        photos.slice(index * PHOTOS_PER_ROW, (index + 1) * PHOTOS_PER_ROW)
+    )
+    const aspectRatio = (photo: Photo) => photo.aspectRatio ?? loadedRatios.get(photo.src ?? '')
+    const rowRatios = rows.map(row => row.reduce((sum, photo) => sum + (aspectRatio(photo) ?? 1), 0))
+
+    function recordAspectRatio(src: string, image: HTMLImageElement) {
+        const ratio = image.naturalWidth / image.naturalHeight
+        if (!Number.isFinite(ratio) || ratio <= 0) return
+
+        setLoadedRatios(current => {
+            if (current.get(src) === ratio) return current
+            return new Map(current).set(src, ratio)
+        })
+    }
 
     function openPreview(photo: Photo) {
         setPreviewIndex(previewPhotos.indexOf(photo))
@@ -75,17 +97,32 @@ export default function PhotoGallery({ photos }: { photos: Photo[] }) {
     return (
         <>
             <div className="md-gallery">
-                {photos.map(({ src, alt, thumbnailWidth }, index) => (
-                    <figure className="md-figure" key={index}>
-                        {src && (
-                            <button className="md-photo-trigger" type="button"
-                                aria-label={alt ? `Preview: ${alt}` : 'Preview image'}
-                                aria-haspopup="dialog" onClick={() => openPreview(photos[index])}>
-                                <GalleryThumbnail src={src} alt={alt ?? ''} thumbnailWidth={thumbnailWidth} count={photos.length} />
-                            </button>
-                        )}
-                        {alt && <figcaption>{alt}</figcaption>}
-                    </figure>
+                {rows.map((row, rowIndex) => (
+                    <div className="md-gallery-row" key={rowIndex}>
+                        {row.map((photo, index) => {
+                            const { src, alt, thumbnailWidth } = photo
+                            const ratio = aspectRatio(photo)
+                            const previousRowRatio = row.length < PHOTOS_PER_ROW ? rowRatios[rowIndex - 1] : undefined
+                            const width = (container: string) =>
+                                photoWidth(container, ratio ?? 1, rowRatios[rowIndex], row.length, previousRowRatio)
+                            return (
+                                <figure className="md-figure" key={index}
+                                    style={{ '--md-photo-width': width('100%') } as CSSProperties}>
+                                    {src && (
+                                        <button className="md-photo-trigger" type="button"
+                                            aria-label={alt ? `Preview: ${alt}` : 'Preview image'}
+                                            aria-haspopup="dialog" onClick={() => openPreview(photo)}>
+                                            <GalleryThumbnail src={src} alt={alt ?? ''} thumbnailWidth={thumbnailWidth}
+                                                aspectRatio={ratio} desktopWidth={width('45.5rem')}
+                                                onLoad={photo.aspectRatio ? undefined :
+                                                    event => recordAspectRatio(src, event.currentTarget)} />
+                                        </button>
+                                    )}
+                                    {alt && <figcaption>{alt}</figcaption>}
+                                </figure>
+                            )
+                        })}
+                    </div>
                 ))}
             </div>
             <dialog className="md-photo-preview" ref={dialog} aria-label="Image preview"

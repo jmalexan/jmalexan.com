@@ -56,15 +56,15 @@ html {
 }
 
 .markdown .md-gallery {
-  @apply flex flex-col md:flex-row gap-4 my-4 items-start;
+  @apply flex flex-col gap-4 my-4;
 }
 
-.markdown .md-gallery:has(> .md-figure:nth-child(4)) {
-  @apply md:grid md:grid-cols-3;
+.markdown .md-gallery-row {
+  @apply flex flex-col md:flex-row gap-4 items-start;
 }
 
-.markdown .md-gallery > .md-figure {
-  @apply flex-1 min-w-0 basis-0;
+.markdown .md-gallery-row > .md-figure {
+  @apply w-full min-w-0 md:w-[var(--md-photo-width)];
 }
 
 .markdown .md-figure img {
