@@ -129,7 +129,7 @@ async function terminalPreview(plan) {
     console.log(plan.destinations.map(destination => platformNames[destination]).join(' / '))
     console.log('\n' + terminalText(shareText(plan)))
 
-    const graphics = ['ghostty', 'kitty'].includes(process.env.TERM_PROGRAM) ||
+    const graphics = ['ghostty', 'kitty', 'rex'].includes(process.env.TERM_PROGRAM) ||
         ['xterm-ghostty', 'xterm-kitty'].includes(process.env.TERM)
     if (!plan.images.length) return
 
