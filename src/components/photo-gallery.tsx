@@ -36,29 +36,25 @@ function GalleryThumbnail({ src, alt, thumbnailWidth, count }: {
 }
 
 export default function PhotoGallery({ photos }: { photos: Photo[] }) {
-    const gallery = useRef<HTMLDivElement>(null)
     const dialog = useRef<HTMLDialogElement>(null)
-    const [preview, setPreview] = useState<{ row: Photo[]; index: number }>()
+    const previewPhotos = photos.filter(photo => photo.src)
+    const photoCount = previewPhotos.length
+    const [previewIndex, setPreviewIndex] = useState<number>()
 
-    function openPreview(index: number) {
-        const figures = Array.from(gallery.current?.children ?? [])
-        const top = figures[index].getBoundingClientRect().top
-        const row = photos.filter((photo, position) =>
-            photo.src && Math.abs(figures[position].getBoundingClientRect().top - top) < 1
-        )
-        setPreview({ row, index: row.indexOf(photos[index]) })
+    function openPreview(photo: Photo) {
+        setPreviewIndex(previewPhotos.indexOf(photo))
         dialog.current?.showModal()
     }
 
     const move = useCallback((direction: number) => {
-        setPreview(current => {
-            if (!current) return current
-            const index = current.index + direction
-            return index >= 0 && index < current.row.length ? { ...current, index } : current
+        setPreviewIndex(current => {
+            if (current === undefined) return current
+            const index = current + direction
+            return index >= 0 && index < photoCount ? index : current
         })
-    }, [setPreview])
+    }, [photoCount, setPreviewIndex])
 
-    const previewOpen = preview !== undefined
+    const previewOpen = previewIndex !== undefined
     useEffect(() => {
         if (!previewOpen) return
 
@@ -74,17 +70,17 @@ export default function PhotoGallery({ photos }: { photos: Photo[] }) {
         return () => window.removeEventListener('keydown', handleArrowKey, true)
     }, [previewOpen, move])
 
-    const photo = preview && preview.row[preview.index]
+    const photo = previewIndex === undefined ? undefined : previewPhotos[previewIndex]
 
     return (
         <>
-            <div className="md-gallery" ref={gallery}>
+            <div className="md-gallery">
                 {photos.map(({ src, alt, thumbnailWidth }, index) => (
                     <figure className="md-figure" key={index}>
                         {src && (
                             <button className="md-photo-trigger" type="button"
                                 aria-label={alt ? `Preview: ${alt}` : 'Preview image'}
-                                aria-haspopup="dialog" onClick={() => openPreview(index)}>
+                                aria-haspopup="dialog" onClick={() => openPreview(photos[index])}>
                                 <GalleryThumbnail src={src} alt={alt ?? ''} thumbnailWidth={thumbnailWidth} count={photos.length} />
                             </button>
                         )}
@@ -93,15 +89,15 @@ export default function PhotoGallery({ photos }: { photos: Photo[] }) {
                 ))}
             </div>
             <dialog className="md-photo-preview" ref={dialog} aria-label="Image preview"
-                onClose={() => setPreview(undefined)}>
+                onClose={() => setPreviewIndex(undefined)}>
                 <button className="md-photo-close" type="button" aria-label="Close preview"
                     autoFocus onClick={() => dialog.current?.close()}>x</button>
-                {preview && preview.row.length > 1 && (
+                {photo && photoCount > 1 && (
                     <>
                         <button className="md-photo-previous" type="button" aria-label="Previous image"
-                            aria-disabled={preview.index === 0} onClick={() => move(-1)}>{'<-'}</button>
+                            aria-disabled={previewIndex === 0} onClick={() => move(-1)}>{'<-'}</button>
                         <button className="md-photo-next" type="button" aria-label="Next image"
-                            aria-disabled={preview.index === preview.row.length - 1} onClick={() => move(1)}>{'->'}</button>
+                            aria-disabled={previewIndex === photoCount - 1} onClick={() => move(1)}>{'->'}</button>
                     </>
                 )}
                 {photo && (
