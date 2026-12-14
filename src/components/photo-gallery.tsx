@@ -1,7 +1,7 @@
 'use client'
 
 import { getImageProps } from 'next/image'
-import { useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 type Photo = { src?: string; alt?: string; thumbnailWidth?: number }
 
@@ -50,13 +50,29 @@ export default function PhotoGallery({ photos }: { photos: Photo[] }) {
         dialog.current?.showModal()
     }
 
-    function move(direction: number) {
+    const move = useCallback((direction: number) => {
         setPreview(current => {
             if (!current) return current
             const index = current.index + direction
             return index >= 0 && index < current.row.length ? { ...current, index } : current
         })
-    }
+    }, [setPreview])
+
+    const previewOpen = preview !== undefined
+    useEffect(() => {
+        if (!previewOpen) return
+
+        function handleArrowKey(event: KeyboardEvent) {
+            if (!dialog.current?.open || event.altKey || event.ctrlKey || event.metaKey) return
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+
+            event.preventDefault()
+            move(event.key === 'ArrowLeft' ? -1 : 1)
+        }
+
+        window.addEventListener('keydown', handleArrowKey, true)
+        return () => window.removeEventListener('keydown', handleArrowKey, true)
+    }, [previewOpen, move])
 
     const photo = preview && preview.row[preview.index]
 
@@ -77,13 +93,7 @@ export default function PhotoGallery({ photos }: { photos: Photo[] }) {
                 ))}
             </div>
             <dialog className="md-photo-preview" ref={dialog} aria-label="Image preview"
-                onClose={() => setPreview(undefined)}
-                onKeyDown={event => {
-                    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-                        event.preventDefault()
-                        move(event.key === 'ArrowLeft' ? -1 : 1)
-                    }
-                }}>
+                onClose={() => setPreview(undefined)}>
                 <button className="md-photo-close" type="button" aria-label="Close preview"
                     autoFocus onClick={() => dialog.current?.close()}>x</button>
                 {preview && preview.row.length > 1 && (
