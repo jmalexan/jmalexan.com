@@ -28,7 +28,9 @@ to automatic sharing on Bluesky or Mastodon. Both `published: true` and the
 destination's share flag must be set. Supply social copy in `share.text` and
 list any images, in order, in `share.images`. Each selected image must appear in the post so the share can
 reuse its alt text. Use `./filename.jpg` for an image in the post folder or an
-existing `/images/…` path.
+existing `/images/…` path. Set `share.includeLink: false` to omit the blog URL
+from the automatic posts and Discord text. The default is `true`. Instagram's
+caption is always the authored `share.text`.
 
 ```bash
 npm run share -- validate
@@ -41,3 +43,27 @@ Running the manual command for a published post reuses the share text and images
 flags. It creates a new directory with ordered image copies, their alt text,
 Discord text with the post URL, and the Instagram caption.
 These commands make no network requests and do not publish social posts.
+
+### Automatic publishing
+
+The share job runs after Pages deploys `main`. It verifies the deployed revision
+and each post URL before posting. Keep `ENABLE_SOCIAL_SHARING` unset until setup
+is complete. Set these Actions variables and secrets for the destinations you use:
+
+| Destination | Repository variables | Repository secret |
+| --- | --- | --- |
+| Bluesky | `BLUESKY_IDENTIFIER` and optionally `BLUESKY_SERVICE` (defaults to `https://bsky.social`) | `BLUESKY_APP_PASSWORD` |
+| Mastodon | `MASTODON_ORIGIN`, the instance URL | `MASTODON_ACCESS_TOKEN` with `write:media` and `write:statuses` |
+
+Set `ENABLE_SOCIAL_SHARING` to `true` only when ready for the next production
+deploy to share every currently published post you opted in. Image uploads use
+the selected files and pass their existing alt text. If a selected file exceeds
+a platform limit, choose a suitable share image before rerunning the job.
+
+The job records results in `shares.json` on the `social-share-state` branch,
+keyed by destination and post slug. A failed destination can retry independently.
+An attempt marked `pending` needs review before retrying because the platform
+may have accepted it. Check the account first. Update that entry to
+`{"status":"posted","id":"PLATFORM_POST_ID"}` if it exists, or remove that
+entry if you confirm it was never posted. Then rerun the share job for the
+current deployment. Keep the state branch across deploys to avoid repeats.

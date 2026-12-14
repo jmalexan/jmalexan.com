@@ -8,7 +8,8 @@
     "start": "serve --no-clipboard out",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "share": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/social-share.mjs"
+    "share": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/social-share.mjs",
+    "test:sharing": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/publish-social.test.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.0",
