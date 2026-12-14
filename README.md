@@ -38,6 +38,11 @@ npm run share -- preview SLUG
 npm run share -- manual SLUG OUTPUT_DIRECTORY
 ```
 
+The interactive preview shows the outgoing text and the selected photos in
+posting order. Ghostty and Kitty show inline images, including over SSH when
+the terminal type is passed through. Other terminals show the image paths and
+alt text. Piped output is JSON.
+
 The validation command checks all posts that opt in to automatic sharing.
 Running the manual command for a published post reuses the share text and images, regardless of the automatic
 flags. It creates a new directory with ordered image copies, their alt text,

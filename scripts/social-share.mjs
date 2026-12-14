@@ -120,7 +120,47 @@ function exportManual(plan, directory) {
     }
 }
 
-function main([command, slug, directory, ...extra]) {
+function terminalText(text) {
+    return text.replace(/\p{Cc}/gu, character => character === '\n' || character === '\t' ? character : '')
+}
+
+async function terminalPreview(plan) {
+    const platformNames = { bluesky: 'Bluesky', mastodon: 'Mastodon' }
+    console.log(plan.destinations.map(destination => platformNames[destination]).join(' / '))
+    console.log('\n' + terminalText(shareText(plan)))
+
+    const graphics = ['ghostty', 'kitty'].includes(process.env.TERM_PROGRAM) ||
+        ['xterm-ghostty', 'xterm-kitty'].includes(process.env.TERM)
+    if (!plan.images.length) return
+
+    const sharp = graphics ? (await import('sharp')).default : undefined
+    const width = Math.min(480, 8 * Math.max(1, (process.stdout.columns || 80) - 2))
+    for (const [index, image] of plan.images.entries()) {
+        console.log(`\n${index + 1}. ${terminalText(image.path)}`)
+        if (image.alt) console.log(`Alt text: ${terminalText(image.alt)}`)
+        if (!sharp) continue
+
+        let payload
+        try {
+            payload = (await sharp(image.file).autoOrient()
+                .resize({ width, height: 300, fit: 'inside', withoutEnlargement: true })
+                .png().toBuffer()).toString('base64')
+        } catch {
+            console.log('Image preview unavailable.')
+            continue
+        }
+
+        // Direct transmission sends the pixels to the terminal, including over SSH.
+        for (let offset = 0; offset < payload.length; offset += 4096) {
+            const more = Number(offset + 4096 < payload.length)
+            const command = offset === 0 ? 'a=T,t=d,f=100,q=2,' : ''
+            process.stdout.write(`\x1b_G${command}m=${more};${payload.slice(offset, offset + 4096)}\x1b\\`)
+        }
+        process.stdout.write('\n')
+    }
+}
+
+async function main([command, slug, directory, ...extra]) {
     const posts = findPosts()
     if (command === 'validate' && !slug) {
         const count = automaticSharePlans(posts).length
@@ -139,7 +179,8 @@ function main([command, slug, directory, ...extra]) {
         ? 'Manual export requires published: true'
         : 'Automatic sharing requires published: true and an enabled destination')
     if (command === 'preview') {
-        console.log(JSON.stringify({
+        if (process.stdout.isTTY) await terminalPreview(plan)
+        else console.log(JSON.stringify({
             ...plan,
             postText: shareText(plan),
             images: plan.images.map(({ path, alt, type }) => ({ path, alt, type })),
@@ -152,7 +193,7 @@ function main([command, slug, directory, ...extra]) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     try {
-        main(process.argv.slice(2))
+        await main(process.argv.slice(2))
     } catch (error) {
         console.error(error.message)
         process.exitCode = 1
