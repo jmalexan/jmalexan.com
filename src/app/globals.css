@@ -79,12 +79,6 @@ html {
   @apply block w-full cursor-zoom-in;
 }
 
-/* Let the original-image link receive right clicks. */
-.markdown .md-photo-trigger img,
-.markdown .md-photo-original img {
-  @apply pointer-events-none;
-}
-
 .markdown .md-photo-preview {
   @apply fixed inset-0 m-0 h-full w-full max-h-none max-w-none bg-black text-white;
   height: 100dvh;
@@ -115,10 +109,6 @@ html {
   @apply text-white/50;
 }
 
-.markdown .md-photo-original {
-  @apply block h-full w-full;
-}
-
-.markdown .md-photo-original img {
+.markdown .md-photo-preview > img {
   @apply h-full w-full object-contain;
 }
