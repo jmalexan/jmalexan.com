@@ -4,6 +4,11 @@ import { notFound } from "next/navigation"
 import matter from 'gray-matter';
 import type { Metadata } from "next";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 function loadPost(slug: string) {
     const postFile = findPostBySlug(slug);
     if (!postFile) return undefined;
@@ -44,7 +49,7 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
 export async function generateStaticParams() {
     return readdirSync('md/posts').map((fileName) => ({
         slug: fileName.replace(/\.md$|\.mdx$/, ''),
-    }))
+    }));
 }
 
 function findPostBySlug(slug: string) {
