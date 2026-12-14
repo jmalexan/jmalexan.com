@@ -4,6 +4,7 @@ import { getImageProps } from 'next/image'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 type Photo = { src?: string; alt?: string; thumbnailWidth?: number }
+type PreviewPhoto = { src: string; alt?: string; thumbnail?: string; position: number }
 
 // Match the gallery's mobile stack and its desktop rows within the 48rem container.
 function thumbnailSizes(photoCount: number) {
@@ -35,18 +36,47 @@ function GalleryThumbnail({ src, alt, thumbnailWidth, count }: {
         srcSet={srcSet} src={src} />
 }
 
+function PreviewImage({ src, alt, thumbnail }: PreviewPhoto) {
+    const [originalReady, setOriginalReady] = useState(false)
+
+    useEffect(() => {
+        if (!thumbnail) return
+
+        const original = new Image()
+        let active = true
+        original.src = src
+        original.decode().then(() => {
+            if (active) setOriginalReady(true)
+        }, () => {})
+
+        return () => {
+            active = false
+            original.removeAttribute('src')
+        }
+    }, [src, thumbnail])
+
+    // Show the selected thumbnail until its full-resolution image is ready.
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={originalReady ? src : thumbnail || src} alt={alt ?? ''} />
+}
+
 export default function PhotoGallery({ photos }: { photos: Photo[] }) {
     const gallery = useRef<HTMLDivElement>(null)
     const dialog = useRef<HTMLDialogElement>(null)
-    const [preview, setPreview] = useState<{ row: Photo[]; index: number }>()
+    const [preview, setPreview] = useState<{ row: PreviewPhoto[]; index: number }>()
 
     function openPreview(index: number) {
         const figures = Array.from(gallery.current?.children ?? [])
         const top = figures[index].getBoundingClientRect().top
-        const row = photos.filter((photo, position) =>
-            photo.src && Math.abs(figures[position].getBoundingClientRect().top - top) < 1
-        )
-        setPreview({ row, index: row.indexOf(photos[index]) })
+        const row = photos.flatMap(({ src, alt }, position) => {
+            const figure = figures[position]
+            if (!src || Math.abs(figure.getBoundingClientRect().top - top) >= 1) return []
+
+            const image = figure.querySelector('img')
+            const thumbnail = image?.srcset && (image.currentSrc || image.srcset.split(' ')[0])
+            return [{ src, alt, thumbnail, position }]
+        })
+        setPreview({ row, index: row.findIndex(photo => photo.position === index) })
         dialog.current?.showModal()
     }
 
@@ -104,11 +134,7 @@ export default function PhotoGallery({ photos }: { photos: Photo[] }) {
                             aria-disabled={preview.index === preview.row.length - 1} onClick={() => move(1)}>{'->'}</button>
                     </>
                 )}
-                {photo && (
-                    // The preview uses the full-resolution original.
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={photo.src} alt={photo.alt ?? ''} />
-                )}
+                {photo && <PreviewImage key={photo.position} {...photo} />}
             </dialog>
         </>
     )
