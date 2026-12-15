@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "share": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/social-share.mjs",
+    "test:markdown": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/markdown-directives.test.mjs",
     "test:posts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/posts.test.mjs",
     "test:sharing": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/publish-social.test.mjs"
   },
@@ -19,9 +20,11 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-markdown": "^10.1.0",
+    "remark-directive": "^3.0.1",
     "sharp": "0.35.6"
   },
   "devDependencies": {
+    "@types/mdast": "^4.0.4",
     "@types/node": "^20",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

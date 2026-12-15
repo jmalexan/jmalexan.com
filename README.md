@@ -21,6 +21,21 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 GitHub Pages publishes `out/` from successful builds on `main`.
 
+## Components in Markdown pages
+
+Pages loaded through `pageFromMD` (such as About and Projects) can use
+registered components without JSX. Use `:current-age[]` in body text to render
+Jonathan’s current age. The brackets are part of the syntax. The current age is
+prerendered and then kept up to date in the browser without a rebuild.
+
+Register more components in `src/components/markdown-page-components.tsx`.
+Inline components use `:name[]`; standalone components use `::name[]` on their
+own line. Registry entries can opt into labels and validate named attributes
+such as `{variant="compact"}`. Unknown directives, unsupported forms, and invalid
+attributes report errors rather than silently dropping content. Keep directives
+out of headings so that heading IDs and tables of contents remain stable.
+Blog posts do not opt into this registry.
+
 ## Date-only post titles
 
 Omit `title` or leave it blank in a post’s front matter to use `timePublished`

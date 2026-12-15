@@ -1,4 +1,4 @@
-import Markdown, { defaultUrlTransform, type Components } from 'react-markdown'
+import Markdown, { defaultUrlTransform, type Components, type Options } from 'react-markdown'
 import PhotoGallery from './photo-gallery'
 
 type Heading = { level: number; text: string; slug: string }
@@ -91,9 +91,7 @@ function extractText(node: unknown): string {
     return ''
 }
 
-type RenderIntro = (children: React.ReactNode) => React.ReactNode
-
-function makeComponents(headings: Heading[], imagesBySrc: ReadonlyMap<string, LocalImage>, renderIntro?: RenderIntro): Components {
+function makeComponents(headings: Heading[], imagesBySrc: ReadonlyMap<string, LocalImage>): Components {
     const bySlug = (() => {
         const m = new Map<string, string[]>()
         for (const h of headings) {
@@ -104,7 +102,6 @@ function makeComponents(headings: Heading[], imagesBySrc: ReadonlyMap<string, Lo
         return m
     })()
     const cursor = new Map<string, number>()
-    let introRendered = false
 
     const heading = (Tag: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') => {
         const Component = ({ node, children }: { node?: unknown; children?: React.ReactNode }) => {
@@ -142,10 +139,6 @@ function makeComponents(headings: Heading[], imagesBySrc: ReadonlyMap<string, Lo
                 nonWhitespace.length > 0 &&
                 nonWhitespace.every((c) => c.type === 'element' && c.tagName === 'img')
             if (!allImages) {
-                if (renderIntro && !introRendered) {
-                    introRendered = true
-                    return <p>{renderIntro(children)}</p>
-                }
                 return <p>{children}</p>
             }
             return <PhotoGallery photos={nonWhitespace.flatMap(child => {
@@ -161,18 +154,19 @@ function makeComponents(headings: Heading[], imagesBySrc: ReadonlyMap<string, Lo
     }
 }
 
-export default function MarkdownRenderer({ children, localImages, renderIntro }: {
+export default function MarkdownRenderer({ children, localImages, directives }: {
     children: string
     localImages?: ReadonlyMap<string, LocalImage>
-    renderIntro?: RenderIntro
+    directives?: Pick<Options, 'components' | 'remarkPlugins'>
 }) {
     const headings = extractHeadings(children)
     const processed = preprocess(children, headings)
     const imagesBySrc = new Map<string, LocalImage>()
     localImages?.forEach(image => imagesBySrc.set(image.src, image))
-    const components = makeComponents(headings, imagesBySrc, renderIntro)
+    const components = { ...makeComponents(headings, imagesBySrc), ...directives?.components }
+    const remarkPlugins = [remarkHideComments, ...(directives?.remarkPlugins ?? [])]
     return (
-        <Markdown components={components} remarkPlugins={[remarkHideComments]} urlTransform={(url, key, node) => {
+        <Markdown components={components} remarkPlugins={remarkPlugins} urlTransform={(url, key, node) => {
             if (node.tagName === 'img' && key === 'src' && url.startsWith('./')) {
                 return localImages?.get(url.slice(2))?.src ?? defaultUrlTransform(url)
             }
