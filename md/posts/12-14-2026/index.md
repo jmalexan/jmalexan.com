@@ -1,5 +1,4 @@
 ---
-title: "12-14-2026"
 published: true
 timePublished: "12-14-2026"
 share:
