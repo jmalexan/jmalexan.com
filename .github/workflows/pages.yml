@@ -23,6 +23,7 @@ jobs:
       - run: npm ci
       - run: npm run share -- validate
       - run: npm run test:sharing
+      - run: npm run test:posts
       - run: npm run build
       - if: github.ref == 'refs/heads/main'
         run: printf '%s\n' "$GITHUB_SHA" > out/_deployed-revision.txt
