@@ -1,5 +1,5 @@
 # About Me
-Hi, I’m Jonathan Alexander, and I’m a 24 year old software engineer living in Hillsboro, Oregon.
+Hi, I’m Jonathan Alexander, and I’m a :current-age[] year old software engineer living in Pittsburgh, Pennsylvania.
 
 In my work life I’m a full stack web developer, usually writing in Angular and Python, and some SQL if I can’t manage to avoid it.  I’m really passionate about creating applications to make peoples’ lives easier, whether that’s the devs around me or end users.  I especially like to focus on UI/UX design, in so far as my own capabilities there allow me.  I’m no artist, but I am opinionated about how apps should look and function.
 
