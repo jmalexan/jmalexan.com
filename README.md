@@ -21,6 +21,19 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 GitHub Pages publishes `out/` from successful builds on `main`.
 
+## Date-only post titles
+
+Omit `title` or leave it blank in a post’s front matter to use `timePublished`
+as the heading, page title, and link text in post lists. Quote the date to
+display it exactly as written, for example:
+
+```yaml
+timePublished: "2026-01-02"
+```
+
+The date isn’t repeated below the heading or beside the link. The slug and
+publication settings work as before.
+
 ## Social sharing
 
 Use the `share` fields in [the post template](templates/blog-post.md) to opt in

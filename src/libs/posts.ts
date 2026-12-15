@@ -40,19 +40,40 @@ export function postPath(slug: string) {
     return `/blog/${encodeURIComponent(slug)}/`
 }
 
-type ListedPost = { slug: string; title: string; timePublished: string }
+export function postHeading({ title, timePublished }: {
+    title?: unknown; timePublished?: unknown
+}) {
+    const postTitle = typeof title === 'string' && title.trim() ? title : undefined
+    const dateText = typeof timePublished === 'string' ? timePublished : undefined
+    const date = timePublished instanceof Date ? timePublished : new Date(dateText ?? '')
+    const publishedAt = Number.isNaN(date.getTime()) ? undefined : date
+
+    if (!postTitle && publishedAt) {
+        return {
+            title: dateText ?? publishedAt.toISOString().slice(0, 10),
+            dateLine: undefined,
+            publishedAt,
+        }
+    }
+    return {
+        title: postTitle,
+        dateLine: publishedAt?.toDateString(),
+        publishedAt,
+    }
+}
+
+type ListedPost = { slug: string; title: string; dateLine?: string; publishedAt: Date }
 
 export function listedPosts(): ListedPost[] {
     const listed: ListedPost[] = []
     findPosts().forEach(({ path, slug }) => {
         const { data } = readPost(path)
-        if (data.title && data.published && data.timePublished) {
-            listed.push({ slug, title: data.title, timePublished: data.timePublished })
+        const { title, dateLine, publishedAt } = postHeading(data)
+        if (title && data.published && publishedAt) {
+            listed.push({ slug, title, dateLine, publishedAt })
         }
     })
-    return listed.sort((a, b) =>
-        new Date(b.timePublished).getTime() - new Date(a.timePublished).getTime()
-    )
+    return listed.sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())
 }
 
 const imageTypes: Record<string, string> = {

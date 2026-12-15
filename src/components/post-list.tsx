@@ -12,7 +12,7 @@ export default function PostList({ maxItems, andMore = false, prefetch }: {
         <ul className="list-disc list-inside">
             {visible.map(fm => {
                 return (<li key={fm.slug}>
-                    <Link href={postPath(fm.slug)} prefetch={prefetch} className="hover:underline">{fm.title} <em>&#40;{new Date(fm.timePublished).toDateString()}&#41;</em></Link>
+                    <Link href={postPath(fm.slug)} prefetch={prefetch} className="hover:underline">{fm.title}{fm.dateLine && <> <em>&#40;{fm.dateLine}&#41;</em></>}</Link>
                 </li>)
             })}
             {andMore && all.length > 5 && <li><Link href="/blog" className="hover:underline">and more...</Link></li>}

@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "share": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/social-share.mjs",
+    "test:posts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/posts.test.mjs",
     "test:sharing": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/publish-social.test.mjs"
   },
   "dependencies": {

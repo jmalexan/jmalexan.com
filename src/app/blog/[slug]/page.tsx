@@ -1,4 +1,4 @@
-import { findPosts, postImages, postPath, readPost } from "@/libs/posts"
+import { findPosts, postHeading, postImages, postPath, readPost } from "@/libs/posts"
 import { galleryImageDimensions } from "@/libs/gallery-thumbnails"
 import MarkdownRenderer from "@/components/markdown-renderer"
 import { notFound } from "next/navigation"
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
     const post = slug ? loadPost(slug) : undefined;
     if (!post) return {};
     return {
-        title: post.data.title as string | undefined,
+        title: postHeading(post.data).title,
         alternates: { canonical: postPath(slug) },
     };
 }
@@ -33,6 +33,7 @@ export default async function Post({ params }: PageProps<"/blog/[slug]">) {
     }
 
     const { data: frontmatter, content, directory } = post;
+    const { title, dateLine } = postHeading(frontmatter);
     const localImages = directory ? new Map(await Promise.all(postImages(directory).map(async image => {
         const encoded = encodeURIComponent(image.name);
         const { width, height } = await galleryImageDimensions(directory, image.name);
@@ -43,8 +44,8 @@ export default async function Post({ params }: PageProps<"/blog/[slug]">) {
         }] as const;
     }))) : undefined;
     return (<>
-        {frontmatter.title && <h1 className="text-4xl mb-1 font-bold">{frontmatter.title}</h1>}
-        {frontmatter.timePublished && <p className="mb-3"><em>{new Date(frontmatter.timePublished).toDateString()}</em></p>}
+        {title && <h1 className="text-4xl mb-1 font-bold">{title}</h1>}
+        {dateLine && <p className="mb-3"><em>{dateLine}</em></p>}
         <div className="markdown">
             <MarkdownRenderer localImages={localImages}>{content}</MarkdownRenderer>
         </div>
